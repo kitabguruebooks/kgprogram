@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0d0d">
+<title>Wholesale eBook Price Calculator | Kitab Guru</title>
+<style>
+:root{--bg:#0d0d0d;--panel:#171717;--panel2:#202020;--gold:#ffd93d;--text:#fff;--muted:#aaa;--line:#333}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}
+.wrap{max-width:940px;margin:0 auto;padding:42px 22px 56px}.brand{color:var(--gold);font-weight:800;letter-spacing:.13em;font-size:13px;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:14px 0 12px;letter-spacing:-.04em}.intro{color:var(--muted);max-width:650px;margin:0 0 28px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;margin:22px 0}
+label{display:block;font-size:14px;font-weight:650;margin-bottom:9px}
+select{width:100%;background:#101010;color:#fff;border:1px solid #494949;border-radius:10px;padding:15px 44px 15px 14px;font-size:16px;outline:none}
+select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
+.country-row{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end}.rate{color:var(--muted);font-size:12px;text-align:right;min-width:140px;padding-bottom:5px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:18px}
+.card{background:var(--panel2);border:1px solid #373737;border-radius:15px;padding:20px;min-height:180px;display:flex;flex-direction:column}
+.emoji{font-size:22px}.card h2{font-size:17px;margin:12px 0 4px}.range{font-size:clamp(21px,2.5vw,27px);font-weight:800;color:var(--gold);letter-spacing:-.03em;margin-top:auto;padding-top:16px}
+.sub{font-size:12px;color:var(--muted);margin-top:4px}
+.note{font-size:13px;color:var(--muted);margin:17px 2px 0}.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
+.footer{border-top:1px solid var(--line);padding-top:20px;margin-top:32px;color:#888;font-size:12px}
+.pill{display:inline-block;color:var(--gold);border:1px solid #66571c;border-radius:999px;padding:4px 9px;font-size:11px;margin-top:12px}
+@media(max-width:680px){.wrap{padding:30px 16px}.panel{padding:18px}.cards{grid-template-columns:1fr}.card{min-height:145px}.country-row{grid-template-columns:1fr}.rate{text-align:left;padding:0}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="brand">Kitab Guru</div>
+<h1>Wholesale eBook<br>Price Calculator</h1>
+<p class="intro">Select your country to view estimated wholesale prices in your local currency. All base prices are set in Indian rupees (INR).</p>
+<section class="panel" aria-label="Country and wholesale prices">
+<div class="country-row"><div><label for="country">Select your country</label><select id="country"></select></div><div class="rate" id="rate">Loading exchange rates…</div></div>
+<div class="cards" aria-live="polite">
+<article class="card"><div class="emoji">📖</div><h2>Fiction</h2><div class="range" id="fiction">₹50 – ₹120</div><div class="sub">Per eBook</div></article>
+<article class="card"><div class="emoji">📚</div><h2>Non-fiction</h2><div class="range" id="nonfiction">₹99 – ₹250</div><div class="sub">Most titles: ₹99 – ₹199; some titles may cost up to ₹250</div></article>
+<article class="card"><div class="emoji">🎓</div><h2>Textbooks</h2><div class="range" id="textbook">₹150 – ₹1,000</div><div class="sub">Final price depends on the specific book</div></article>
+</div>
+<p class="note">Prices shown are indicative wholesale ranges, not retail prices. Textbook pricing varies by title and availability. Please confirm the final quote before placing an order.</p>
+<div class="status" id="status" role="status"></div><span class="pill">Currency conversion based on latest available exchange rate</span>
+</section>
+<footer class="footer">© <span id="year"></span> Kitab Guru. Exchange rates are indicative and may change. Your final quote will be confirmed in INR before payment.</footer>
+</main>
+<script>
+const countries=[["Australia","AUD"],["Austria","EUR"],["Bahrain","BHD"],["Bangladesh","BDT"],["Belgium","EUR"],["Brazil","BRL"],["Cambodia","KHR"],["Cameroon","XAF"],["Canada","CAD"],["Chile","CLP"],["China","CNY"],["Colombia","COP"],["Czechia","CZK"],["Denmark","DKK"],["Egypt","EGP"],["Finland","EUR"],["France","EUR"],["Germany","EUR"],["Ghana","GHS"],["Greece","EUR"],["Hong Kong","HKD"],["Hungary","HUF"],["India","INR"],["Indonesia","IDR"],["Ireland","EUR"],["Israel","ILS"],["Italy","EUR"],["Japan","JPY"],["Jordan","JOD"],["Kenya","KES"],["Kuwait","KWD"],["Malaysia","MYR"],["Mexico","MXN"],["Nepal","NPR"],["Netherlands","EUR"],["New Zealand","NZD"],["Nigeria","NGN"],["Norway","NOK"],["Oman","OMR"],["Pakistan","PKR"],["Philippines","PHP"],["Poland","PLN"],["Portugal","EUR"],["Qatar","QAR"],["Romania","RON"],["Saudi Arabia","SAR"],["Singapore","SGD"],["South Africa","ZAR"],["South Korea","KRW"],["Spain","EUR"],["Sri Lanka","LKR"],["Sweden","SEK"],["Switzerland","CHF"],["Taiwan","TWD"],["Thailand","THB"],["Turkey","TRY"],["Uganda","UGX"],["Ukraine","UAH"],["United Arab Emirates","AED"],["United Kingdom","GBP"],["United States","USD"],["Vietnam","VND"],["Zimbabwe","USD"]];
+const select=document.getElementById("country");countries.sort((a,b)=>a[0].localeCompare(b[0])).forEach(([name,currency])=>{const o=document.createElement("option");o.value=currency;o.textContent=name+" ("+currency+")";if(name==="India")o.selected=true;select.appendChild(o)});
+let rates={INR:1},rateDate="";
+const fmt=(v,c)=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c,maximumFractionDigits:["JPY","KRW"].includes(c)?0:2}).format(v)}catch{return c+" "+v.toFixed(2)}};
+function render(){const c=select.value,r=rates[c],status=document.getElementById("status");if(!r){["fiction","nonfiction","textbook"].forEach(id=>document.getElementById(id).textContent="Rate unavailable");status.textContent="Exchange rate unavailable for this currency. Please try again later.";return}
+document.getElementById("fiction").textContent=fmt(50*r,c)+" – "+fmt(120*r,c);
+document.getElementById("nonfiction").textContent=fmt(99*r,c)+" – "+fmt(250*r,c);
+document.getElementById("textbook").textContent=fmt(150*r,c)+" – "+fmt(1000*r,c);
+document.getElementById("rate").textContent=c==="INR"?"Base currency: INR":"1 INR = "+r.toPrecision(5)+" "+c;
+status.textContent=rateDate?"Exchange-rate data date: "+rateDate+". Converted amounts are estimates.":"Showing base INR prices."}
+async function loadRates(){try{const response=await fetch("https://open.er-api.com/v6/latest/INR",{cache:"no-store"});if(!response.ok)throw Error("rate request failed");const data=await response.json();if(data.result!=="success"||!data.rates)throw Error("invalid rates");rates=data.rates;rateDate=data.time_last_update_utc?new Date(data.time_last_update_utc).toLocaleDateString():"";render()}catch(e){document.getElementById("rate").textContent="Live rates unavailable";document.getElementById("status").textContent="Could not load live exchange rates. INR base prices remain available; refresh to retry.";render()}}
+select.addEventListener("change",render);document.getElementById("year").textContent=new Date().getFullYear();render();loadRates();
+</script>
+</body></html>
