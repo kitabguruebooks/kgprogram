@@ -61,9 +61,15 @@ function fillCountries(items){
  const seen=new Set();
  const normalized=items.filter(x=>x.name&&x.currency&&!seen.has(x.name+"|"+x.currency)&&seen.add(x.name+"|"+x.currency));
  normalized.sort((a,b)=>a.name.localeCompare(b.name));
- const previous=select.value||"INR";select.innerHTML="";
- normalized.forEach(x=>{const o=document.createElement("option");o.value=x.currency;o.textContent=x.name+" ("+x.currency+")";select.appendChild(o)});
- select.value=normalized.some(x=>x.currency===previous)?previous:"INR";render();
+ const previous=select.value||"INR";select.innerHTML="";countryOptions.innerHTML="";countryEntries=normalized;
+ normalized.forEach(x=>{
+  const o=document.createElement("option");o.value=x.currency;o.textContent=x.name+" ("+x.currency+")";select.appendChild(o);
+  const d=document.createElement("option");d.value=x.name+" ("+x.currency+")";countryOptions.appendChild(d);
+ });
+ select.value=normalized.some(x=>x.currency===previous)?previous:"INR";
+ const chosen=normalized.find(x=>x.currency===select.value&&x.code==="IN")||normalized.find(x=>x.currency===select.value);
+ if(chosen)searchInput.value=chosen.name+" ("+chosen.currency+")";
+ render();
 }
 const fallback=[
 ["Afghanistan","AFN"],["Albania","ALL"],["Algeria","DZD"],["American Samoa","USD"],["Andorra","EUR"],["Angola","AOA"],["Anguilla","XCD"],["Antigua and Barbuda","XCD"],["Argentina","ARS"],["Armenia","AMD"],["Aruba","AWG"],["Australia","AUD"],["Austria","EUR"],["Azerbaijan","AZN"],["Bahamas","BSD"],["Bahrain","BHD"],["Bangladesh","BDT"],["Barbados","BBD"],["Belgium","EUR"],["Belize","BZD"],["Benin","XOF"],["Bermuda","BMD"],["Bhutan","INR"],["Bolivia","BOB"],["Bosnia and Herzegovina","BAM"],["Botswana","BWP"],["Brazil","BRL"],["Brunei","BND"],["Bulgaria","EUR"],["Cambodia","KHR"],["Cameroon","XAF"],["Canada","CAD"],["Chile","CLP"],["China","CNY"],["Colombia","COP"],["Costa Rica","CRC"],["Croatia","EUR"],["Cyprus","EUR"],["Czechia","CZK"],["Denmark","DKK"],["Dominican Republic","DOP"],["Ecuador","USD"],["Egypt","EGP"],["Estonia","EUR"],["Ethiopia","ETB"],["Fiji","FJD"],["Finland","EUR"],["France","EUR"],["Georgia","GEL"],["Germany","EUR"],["Ghana","GHS"],["Greece","EUR"],["Hong Kong","HKD"],["Hungary","HUF"],["Iceland","ISK"],["India","INR"],["Indonesia","IDR"],["Iran","IRR"],["Iraq","IQD"],["Ireland","EUR"],["Israel","ILS"],["Italy","EUR"],["Jamaica","JMD"],["Japan","JPY"],["Jordan","JOD"],["Kazakhstan","KZT"],["Kenya","KES"],["Kuwait","KWD"],["Lebanon","LBP"],["Malaysia","MYR"],["Maldives","MVR"],["Mexico","MXN"],["Monaco","EUR"],["Mongolia","MNT"],["Morocco","MAD"],["Myanmar","MMK"],["Nepal","NPR"],["Netherlands","EUR"],["New Zealand","NZD"],["Nigeria","NGN"],["Norway","NOK"],["Oman","OMR"],["Pakistan","PKR"],["Panama","USD"],["Peru","PEN"],["Philippines","PHP"],["Poland","PLN"],["Portugal","EUR"],["Qatar","QAR"],["Romania","RON"],["Russia","RUB"],["Saudi Arabia","SAR"],["Singapore","SGD"],["South Africa","ZAR"],["South Korea","KRW"],["Spain","EUR"],["Sri Lanka","LKR"],["Sweden","SEK"],["Switzerland","CHF"],["Taiwan","TWD"],["Thailand","THB"],["Tunisia","TND"],["Türkiye","TRY"],["Uganda","UGX"],["Ukraine","UAH"],["United Arab Emirates","AED"],["United Kingdom","GBP"],["United States","USD"],["Uruguay","UYU"],["Vietnam","VND"],["Zimbabwe","USD"]
