@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="https://kitabguru.com/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="https://kitabguru.com/favicon.ico">
 <title>Wholesale eBook Price Calculator | Kitab Guru</title>
 <style>
 :root{--bg:#0d0d0d;--panel:#171717;--panel2:#202020;--gold:#ffd93d;--text:#fff;--muted:#aaa;--line:#333}
@@ -43,8 +45,32 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 <footer class="footer">© <span id="year"></span> Kitab Guru. Exchange rates are indicative and may change. Your final quote will be confirmed in INR before payment.</footer>
 </main>
 <script>
-const countries=[["Australia","AUD"],["Austria","EUR"],["Bahrain","BHD"],["Bangladesh","BDT"],["Belgium","EUR"],["Brazil","BRL"],["Cambodia","KHR"],["Cameroon","XAF"],["Canada","CAD"],["Chile","CLP"],["China","CNY"],["Colombia","COP"],["Czechia","CZK"],["Denmark","DKK"],["Egypt","EGP"],["Finland","EUR"],["France","EUR"],["Germany","EUR"],["Ghana","GHS"],["Greece","EUR"],["Hong Kong","HKD"],["Hungary","HUF"],["India","INR"],["Indonesia","IDR"],["Ireland","EUR"],["Israel","ILS"],["Italy","EUR"],["Japan","JPY"],["Jordan","JOD"],["Kenya","KES"],["Kuwait","KWD"],["Malaysia","MYR"],["Mexico","MXN"],["Nepal","NPR"],["Netherlands","EUR"],["New Zealand","NZD"],["Nigeria","NGN"],["Norway","NOK"],["Oman","OMR"],["Pakistan","PKR"],["Philippines","PHP"],["Poland","PLN"],["Portugal","EUR"],["Qatar","QAR"],["Romania","RON"],["Saudi Arabia","SAR"],["Singapore","SGD"],["South Africa","ZAR"],["South Korea","KRW"],["Spain","EUR"],["Sri Lanka","LKR"],["Sweden","SEK"],["Switzerland","CHF"],["Taiwan","TWD"],["Thailand","THB"],["Turkey","TRY"],["Uganda","UGX"],["Ukraine","UAH"],["United Arab Emirates","AED"],["United Kingdom","GBP"],["United States","USD"],["Vietnam","VND"],["Zimbabwe","USD"]];
-const select=document.getElementById("country");countries.sort((a,b)=>a[0].localeCompare(b[0])).forEach(([name,currency])=>{const o=document.createElement("option");o.value=currency;o.textContent=name+" ("+currency+")";if(name==="India")o.selected=true;select.appendChild(o)});
+const select=document.getElementById("country");
+let rates={INR:1},rateDate="",countryData=[];
+const fmt=(v,c)=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c,maximumFractionDigits:["JPY","KRW"].includes(c)?0:2}).format(v)}catch{return c+" "+v.toFixed(2)}};
+function fillCountries(items){
+ const seen=new Set();
+ const normalized=items.filter(x=>x.name&&x.currency&&!seen.has(x.name+"|"+x.currency)&&seen.add(x.name+"|"+x.currency));
+ normalized.sort((a,b)=>a.name.localeCompare(b.name));
+ select.innerHTML="";
+ normalized.forEach(x=>{const o=document.createElement("option");o.value=x.currency;o.textContent=x.name+" ("+x.currency+")";if(x.code==="IN")o.selected=true;select.appendChild(o)});
+ if(!select.value&&select.options.length)select.selectedIndex=0;
+ render();
+}
+async function loadCountries(){
+ try{
+  const res=await fetch("https://restcountries.com/v3.1/all?fields=name,cca2,currencies",{cache:"no-store"});
+  if(!res.ok)throw Error("Country list request failed");
+  const data=await res.json();
+  countryData=data.flatMap(x=>Object.entries(x.currencies||{}).map(([currency])=>({name:x.name?.common||x.cca2,code:x.cca2,currency})));
+  if(!countryData.length)throw Error("No country data");
+  fillCountries(countryData);
+ }catch(e){
+  const fallback=[["Afghanistan","AFN"],["Albania","ALL"],["Algeria","DZD"],["Argentina","ARS"],["Australia","AUD"],["Bangladesh","BDT"],["Brazil","BRL"],["Canada","CAD"],["China","CNY"],["Egypt","EGP"],["France","EUR"],["Germany","EUR"],["Ghana","GHS"],["India","INR"],["Indonesia","IDR"],["Japan","JPY"],["Kenya","KES"],["Malaysia","MYR"],["Nepal","NPR"],["Nigeria","NGN"],["Pakistan","PKR"],["Philippines","PHP"],["Saudi Arabia","SAR"],["Singapore","SGD"],["South Africa","ZAR"],["Sri Lanka","LKR"],["Switzerland","CHF"],["United Arab Emirates","AED"],["United Kingdom","GBP"],["United States","USD"],["Vietnam","VND"]];
+  fillCountries(fallback.map(([name,currency])=>({name,currency})));
+  document.getElementById("status").textContent="Full country directory could not load. A backup country list is shown.";
+}
+}
 let rates={INR:1},rateDate="";
 const fmt=(v,c)=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c,maximumFractionDigits:["JPY","KRW"].includes(c)?0:2}).format(v)}catch{return c+" "+v.toFixed(2)}};
 function render(){const c=select.value,r=rates[c],status=document.getElementById("status");if(!r){["fiction","nonfiction","textbook"].forEach(id=>document.getElementById(id).textContent="Rate unavailable");status.textContent="Exchange rate unavailable for this currency. Please try again later.";return}
@@ -54,6 +80,6 @@ document.getElementById("textbook").textContent=fmt(150*r,c)+" – "+fmt(1000*r,
 document.getElementById("rate").textContent=c==="INR"?"Base currency: INR":"1 INR = "+r.toPrecision(5)+" "+c;
 status.textContent=rateDate?"Exchange-rate data date: "+rateDate+". Converted amounts are estimates.":"Showing base INR prices."}
 async function loadRates(){try{const response=await fetch("https://open.er-api.com/v6/latest/INR",{cache:"no-store"});if(!response.ok)throw Error("rate request failed");const data=await response.json();if(data.result!=="success"||!data.rates)throw Error("invalid rates");rates=data.rates;rateDate=data.time_last_update_utc?new Date(data.time_last_update_utc).toLocaleDateString():"";render()}catch(e){document.getElementById("rate").textContent="Live rates unavailable";document.getElementById("status").textContent="Could not load live exchange rates. INR base prices remain available; refresh to retry.";render()}}
-select.addEventListener("change",render);document.getElementById("year").textContent=new Date().getFullYear();render();loadRates();
+select.addEventListener("change",render);document.getElementById("year").textContent=new Date().getFullYear();loadCountries();loadRates();
 </script>
 </body></html>
