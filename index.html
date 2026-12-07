@@ -14,7 +14,7 @@
 h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:14px 0 12px;letter-spacing:-.04em}.intro{color:var(--muted);max-width:650px;margin:0 0 28px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;margin:22px 0}
 label{display:block;font-size:14px;font-weight:650;margin-bottom:9px}
-select,input{width:100%;background:#101010;color:#fff;border:1px solid #494949;border-radius:10px;padding:15px 14px;font-size:16px;outline:none}select:focus,input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
+select,input{width:100%;background:#101010;color:#fff;border:1px solid #494949;border-radius:10px;padding:15px 14px;font-size:16px;outline:none}select:focus,input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}.search-wrap{position:relative}.suggestions{display:none;position:absolute;z-index:20;top:calc(100% + 5px);left:0;right:0;max-height:280px;overflow:auto;background:#202020;border:1px solid #555;border-radius:10px;box-shadow:0 12px 30px #0009}.suggestions.open{display:block}.suggestion{display:block;width:100%;padding:11px 14px;border:0;border-bottom:1px solid #383838;background:transparent;color:#fff;text-align:left;font:inherit;cursor:pointer}.suggestion:hover,.suggestion.active{background:#3a3216;color:var(--gold)}.suggestion small{color:#aaa;margin-left:6px}
 select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 .country-row{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end}.rate{color:var(--muted);font-size:12px;text-align:right;min-width:140px;padding-bottom:5px}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:18px}
@@ -33,7 +33,7 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 <h1>Wholesale eBook<br>Price Calculator</h1>
 <p class="intro">Select your country to view estimated wholesale prices in your local currency. All base prices are set in Indian rupees (INR).</p>
 <section class="panel" aria-label="Country and wholesale prices">
-<div class="country-row"><div><label for="countrySearch">Search country or currency</label><input id="countrySearch" list="countryOptions" placeholder="Type a country or currency (e.g. Canada, CAD)" autocomplete="off"><datalist id="countryOptions"></datalist><select id="country" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px"></select></div><div class="rate" id="rate">Prices converted instantly</div></div>
+<div class="country-row"><div class="search-wrap"><label for="countrySearch">Search country or currency</label><input id="countrySearch" placeholder="Start typing a country or currency…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="countrySuggestions"><div id="countrySuggestions" class="suggestions" role="listbox"></div><select id="country" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px"></select></div><div class="rate" id="rate">Prices converted instantly</div></div>
 <div class="cards" aria-live="polite">
 <article class="card"><div class="emoji">📖</div><h2>Fiction</h2><div class="range" id="fiction">₹50 – ₹120</div><div class="sub">Per eBook</div></article>
 <article class="card"><div class="emoji">📚</div><h2>Non-fiction</h2><div class="range" id="nonfiction">₹99 – ₹250</div><div class="sub">Most titles: ₹99 – ₹199; some titles may cost up to ₹250</div></article>
@@ -44,47 +44,66 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 </section>
 <footer class="footer">© <span id="year"></span> Kitab Guru. Converted prices are estimates; final quotes are confirmed before payment.</footer>
 </main>
-<script>const select=document.getElementById("country");\nconst searchInput=document.getElementById("countrySearch");\nconst countryOptions=document.getElementById("countryOptions");\nlet countryEntries=[];
-// Fixed, embedded INR-to-currency conversion factors: no exchange-rate API calls.
+<script>
+const select=document.getElementById("country");
+const searchInput=document.getElementById("countrySearch");
+const suggestionBox=document.getElementById("countrySuggestions");
+let countryEntries=[],activeIndex=-1;
 const rates={"AED":0.0397537,"AFN":0.720606,"ALL":0.890047,"AMD":3.8988,"ANG":0.0193762,"AOA":10.0734,"ARS":17.4112,"AUD":0.0163658,"AWG":0.0193762,"AZN":0.0184128,"BAM":0.0194401,"BBD":0.0216494,"BDT":1.3591,"BGN":0.0194401,"BHD":0.00407008,"BIF":32.5688,"BMD":0.0108247,"BND":0.0139758,"BOB":0.128574,"BRL":0.0601636,"BSD":0.0108247,"BTN":0.999995,"BWP":0.158413,"BYN":0.0325325,"BZD":0.0216494,"CAD":0.0154533,"CDF":25.0532,"CHF":0.00910681,"CLF":0.000282416,"CLP":11.1632,"CNH":0.0720112,"CNY":0.0721747,"COP":37.7839,"CRC":4.81466,"CUP":0.259793,"CVE":1.09598,"CZK":0.242462,"DJF":1.92377,"DKK":0.0742812,"DOP":0.653009,"DZD":1.48765,"EGP":0.588951,"ERN":0.16237,"ETB":1.74994,"EUR":0.00994031,"FJD":0.0249174,"FKP":0.00829929,"FOK":0.0742801,"GBP":0.00829929,"GEL":0.0280392,"GGP":0.00829929,"GHS":0.128607,"GIP":0.00829929,"GMD":0.809752,"GNF":95.8347,"GTQ":0.0829052,"GYD":2.26442,"HKD":0.0847757,"HNL":0.291733,"HRK":0.0748895,"HTG":1.41949,"HUF":3.67298,"IDR":198.902,"ILS":0.0356609,"IMP":0.00829929,"IQD":16.3956,"IRR":20072.9,"ISK":1.36285,"JEP":0.00829929,"JMD":1.71226,"JOD":0.00767471,"JPY":1.72795,"KES":1.40914,"KGS":0.946778,"KHR":44.014,"KID":0.016368,"KMF":4.88991,"KPW":10.8,"KRW":14.372,"KWD":0.00338272,"KYD":0.00902021,"KZT":4.94086,"LAK":243.197,"LBP":968.81,"LKR":3.60333,"LRD":1.78082,"LSL":0.188282,"LYD":0.0701635,"MAD":0.109085,"MDL":0.199381,"MGA":49.7448,"MKD":0.606462,"MMK":22.7507,"MNT":38.8423,"MOP":0.0873195,"MRU":0.441219,"MUR":0.509446,"MVR":0.167148,"MWK":18.8806,"MXN":0.213157,"MYR":0.0446464,"MZN":0.689574,"NAD":0.188282,"NGN":14.8395,"NIO":0.399301,"NOK":0.106469,"NPR":1.59999,"NZD":0.0199412,"OMR":0.00416209,"PAB":0.0108247,"PEN":0.0376472,"PGK":0.0496907,"PHP":0.690301,"PKR":2.99675,"PLN":0.0444105,"PYG":69.8898,"QAR":0.0394019,"RON":0.053068,"RSD":1.16775,"RUB":0.891492,"RWF":16.0406,"SAR":0.0405926,"SBD":0.0871442,"SCR":0.153925,"SDG":4.91839,"SEK":0.111498,"SGD":0.0139758,"SHP":0.00829929,"SLE":0.248605,"SLL":248.605,"SOS":6.18237,"SRD":0.404391,"SSP":65.9512,"STN":0.243518,"SYP":1.31846,"SZL":0.188282,"THB":0.367,"TJS":0.100433,"TMT":0.0378853,"TND":0.0332664,"TOP":0.0262629,"TRY":0.550303,"TTD":0.0732734,"TVD":0.016368,"TWD":0.356081,"TZS":29.0485,"UAH":0.488171,"UGX":44.6546,"USD":0.0108247,"UYU":0.441729,"UZS":129.598,"VES":10.067,"VND":279.891,"VUV":1.32024,"WST":0.0303005,"XAF":6.51988,"XCD":0.0292267,"XCG":0.0193762,"XDR":0.0080828,"XOF":6.51988,"XPF":1.1861,"YER":2.5617,"ZAR":0.188201,"ZMW":0.226641,"ZWG":0.28566,"ZWL":0.28566,"INR":1};
 const fmt=(v,c)=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c,maximumFractionDigits:["JPY","KRW","VND","IDR","UGX","TZS","XOF","XAF"].includes(c)?0:2}).format(v)}catch{return c+" "+v.toFixed(2)}};
 function render(){
  const c=select.value,r=rates[c],status=document.getElementById("status");
- if(!r){["fiction","nonfiction","textbook"].forEach(id=>document.getElementById(id).textContent="Rate not set");document.getElementById("rate").textContent=c+" conversion not configured";status.textContent="This currency is not yet configured. Please contact Kitab Guru for a quote.";return}
+ if(!r){["fiction","nonfiction","textbook"].forEach(id=>document.getElementById(id).textContent="Quote on request");document.getElementById("rate").textContent=c+" rate unavailable";status.textContent="Please contact Kitab Guru for a quote in this currency.";return}
  document.getElementById("fiction").textContent=fmt(50*r,c)+" – "+fmt(120*r,c);
  document.getElementById("nonfiction").textContent=fmt(99*r,c)+" – "+fmt(250*r,c);
  document.getElementById("textbook").textContent=fmt(150*r,c)+" – "+fmt(1000*r,c);
  document.getElementById("rate").textContent=c==="INR"?"Base currency: INR":"Reference rate · 1 INR ≈ "+r+" "+c;
- status.textContent="Instant estimate using embedded reference rates (1 Dec 2026). Rates are indicative; final quote is confirmed before payment.";
+ status.textContent="Instant estimate using fixed reference rates. Final quote is confirmed before payment.";
+}
+function closeSuggestions(){suggestionBox.classList.remove("open");searchInput.setAttribute("aria-expanded","false");activeIndex=-1;}
+function chooseCountry(item){
+ select.value=item.currency;
+ searchInput.value=item.name+" ("+item.currency+")";
+ closeSuggestions();render();
+}
+function showSuggestions(query){
+ const q=query.trim().toLowerCase();suggestionBox.innerHTML="";activeIndex=-1;
+ if(!q){closeSuggestions();return;}
+ const matches=countryEntries.filter(x=>x.name.toLowerCase().includes(q)||x.currency.toLowerCase()===q||x.currency.toLowerCase().startsWith(q)).slice(0,12);
+ if(!matches.length){const empty=document.createElement("div");empty.className="suggestion";empty.textContent="No matching country or currency";suggestionBox.appendChild(empty);}
+ matches.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.className="suggestion";b.setAttribute("role","option");b.innerHTML="";b.textContent=item.name+" ("+item.currency+")";b.addEventListener("mousedown",ev=>ev.preventDefault());b.addEventListener("click",()=>chooseCountry(item));suggestionBox.appendChild(b);});
+ suggestionBox.classList.add("open");searchInput.setAttribute("aria-expanded","true");
 }
 function fillCountries(items){
  const seen=new Set();
- const normalized=items.filter(x=>x.name&&x.currency&&!seen.has(x.name+"|"+x.currency)&&seen.add(x.name+"|"+x.currency));
- normalized.sort((a,b)=>a.name.localeCompare(b.name));
- const previous=select.value||"INR";select.innerHTML="";countryOptions.innerHTML="";countryEntries=normalized;
- normalized.forEach(x=>{
-  const o=document.createElement("option");o.value=x.currency;o.textContent=x.name+" ("+x.currency+")";select.appendChild(o);
-  const d=document.createElement("option");d.value=x.name+" ("+x.currency+")";countryOptions.appendChild(d);
- });
- select.value=normalized.some(x=>x.currency===previous)?previous:"INR";
- const chosen=normalized.find(x=>x.currency===select.value&&x.code==="IN")||normalized.find(x=>x.currency===select.value);
- if(chosen)searchInput.value=chosen.name+" ("+chosen.currency+")";
- render();
+ countryEntries=items.filter(x=>x.name&&x.currency&&!seen.has(x.code)&&seen.add(x.code)).sort((a,b)=>a.name.localeCompare(b.name));
+ select.innerHTML="";
+ countryEntries.forEach(x=>{const o=document.createElement("option");o.value=x.currency;o.textContent=x.name+" ("+x.currency+")";select.appendChild(o);});
+ const india=countryEntries.find(x=>x.code==="IN");if(india)chooseCountry(india);else render();
 }
 const fallback=[
-["Afghanistan","AFN"],["Albania","ALL"],["Algeria","DZD"],["American Samoa","USD"],["Andorra","EUR"],["Angola","AOA"],["Anguilla","XCD"],["Antigua and Barbuda","XCD"],["Argentina","ARS"],["Armenia","AMD"],["Aruba","AWG"],["Australia","AUD"],["Austria","EUR"],["Azerbaijan","AZN"],["Bahamas","BSD"],["Bahrain","BHD"],["Bangladesh","BDT"],["Barbados","BBD"],["Belgium","EUR"],["Belize","BZD"],["Benin","XOF"],["Bermuda","BMD"],["Bhutan","INR"],["Bolivia","BOB"],["Bosnia and Herzegovina","BAM"],["Botswana","BWP"],["Brazil","BRL"],["Brunei","BND"],["Bulgaria","EUR"],["Cambodia","KHR"],["Cameroon","XAF"],["Canada","CAD"],["Chile","CLP"],["China","CNY"],["Colombia","COP"],["Costa Rica","CRC"],["Croatia","EUR"],["Cyprus","EUR"],["Czechia","CZK"],["Denmark","DKK"],["Dominican Republic","DOP"],["Ecuador","USD"],["Egypt","EGP"],["Estonia","EUR"],["Ethiopia","ETB"],["Fiji","FJD"],["Finland","EUR"],["France","EUR"],["Georgia","GEL"],["Germany","EUR"],["Ghana","GHS"],["Greece","EUR"],["Hong Kong","HKD"],["Hungary","HUF"],["Iceland","ISK"],["India","INR"],["Indonesia","IDR"],["Iran","IRR"],["Iraq","IQD"],["Ireland","EUR"],["Israel","ILS"],["Italy","EUR"],["Jamaica","JMD"],["Japan","JPY"],["Jordan","JOD"],["Kazakhstan","KZT"],["Kenya","KES"],["Kuwait","KWD"],["Lebanon","LBP"],["Malaysia","MYR"],["Maldives","MVR"],["Mexico","MXN"],["Monaco","EUR"],["Mongolia","MNT"],["Morocco","MAD"],["Myanmar","MMK"],["Nepal","NPR"],["Netherlands","EUR"],["New Zealand","NZD"],["Nigeria","NGN"],["Norway","NOK"],["Oman","OMR"],["Pakistan","PKR"],["Panama","USD"],["Peru","PEN"],["Philippines","PHP"],["Poland","PLN"],["Portugal","EUR"],["Qatar","QAR"],["Romania","RON"],["Russia","RUB"],["Saudi Arabia","SAR"],["Singapore","SGD"],["South Africa","ZAR"],["South Korea","KRW"],["Spain","EUR"],["Sri Lanka","LKR"],["Sweden","SEK"],["Switzerland","CHF"],["Taiwan","TWD"],["Thailand","THB"],["Tunisia","TND"],["Türkiye","TRY"],["Uganda","UGX"],["Ukraine","UAH"],["United Arab Emirates","AED"],["United Kingdom","GBP"],["United States","USD"],["Uruguay","UYU"],["Vietnam","VND"],["Zimbabwe","USD"]
-];
-fillCountries(fallback.map(([name,currency])=>({name,currency})));
+{name:"Afghanistan",currency:"AFN",code:"Afghanistan"},{name:"Albania",currency:"ALL",code:"Albania"},{name:"Algeria",currency:"DZD",code:"Algeria"},{name:"American Samoa",currency:"USD",code:"American Samoa"},{name:"Andorra",currency:"EUR",code:"Andorra"},{name:"Angola",currency:"AOA",code:"Angola"},{name:"Anguilla",currency:"XCD",code:"Anguilla"},{name:"Antigua and Barbuda",currency:"XCD",code:"Antigua and Barbuda"},{name:"Argentina",currency:"ARS",code:"Argentina"},{name:"Armenia",currency:"AMD",code:"Armenia"},{name:"Aruba",currency:"AWG",code:"Aruba"},{name:"Australia",currency:"AUD",code:"Australia"},{name:"Austria",currency:"EUR",code:"Austria"},{name:"Azerbaijan",currency:"AZN",code:"Azerbaijan"},{name:"Bahamas",currency:"BSD",code:"Bahamas"},{name:"Bahrain",currency:"BHD",code:"Bahrain"},{name:"Bangladesh",currency:"BDT",code:"Bangladesh"},{name:"Barbados",currency:"BBD",code:"Barbados"},{name:"Belgium",currency:"EUR",code:"Belgium"},{name:"Belize",currency:"BZD",code:"Belize"},{name:"Benin",currency:"XOF",code:"Benin"},{name:"Bermuda",currency:"BMD",code:"Bermuda"},{name:"Bhutan",currency:"INR",code:"Bhutan"},{name:"Bolivia",currency:"BOB",code:"Bolivia"},{name:"Bosnia and Herzegovina",currency:"BAM",code:"Bosnia and Herzegovina"},{name:"Botswana",currency:"BWP",code:"Botswana"},{name:"Brazil",currency:"BRL",code:"Brazil"},{name:"Brunei",currency:"BND",code:"Brunei"},{name:"Bulgaria",currency:"EUR",code:"Bulgaria"},{name:"Cambodia",currency:"KHR",code:"Cambodia"},{name:"Cameroon",currency:"XAF",code:"Cameroon"},{name:"Canada",currency:"CAD",code:"Canada"},{name:"Chile",currency:"CLP",code:"Chile"},{name:"China",currency:"CNY",code:"China"},{name:"Colombia",currency:"COP",code:"Colombia"},{name:"Costa Rica",currency:"CRC",code:"Costa Rica"},{name:"Croatia",currency:"EUR",code:"Croatia"},{name:"Cyprus",currency:"EUR",code:"Cyprus"},{name:"Czechia",currency:"CZK",code:"Czechia"},{name:"Denmark",currency:"DKK",code:"Denmark"},{name:"Dominican Republic",currency:"DOP",code:"Dominican Republic"},{name:"Ecuador",currency:"USD",code:"Ecuador"},{name:"Egypt",currency:"EGP",code:"Egypt"},{name:"Estonia",currency:"EUR",code:"Estonia"},{name:"Ethiopia",currency:"ETB",code:"Ethiopia"},{name:"Fiji",currency:"FJD",code:"Fiji"},{name:"Finland",currency:"EUR",code:"Finland"},{name:"France",currency:"EUR",code:"France"},{name:"Georgia",currency:"GEL",code:"Georgia"},{name:"Germany",currency:"EUR",code:"Germany"},{name:"Ghana",currency:"GHS",code:"Ghana"},{name:"Greece",currency:"EUR",code:"Greece"},{name:"Hong Kong",currency:"HKD",code:"Hong Kong"},{name:"Hungary",currency:"HUF",code:"Hungary"},{name:"Iceland",currency:"ISK",code:"Iceland"},{name:"India",currency:"INR",code:"India"},{name:"Indonesia",currency:"IDR",code:"Indonesia"},{name:"Iran",currency:"IRR",code:"Iran"},{name:"Iraq",currency:"IQD",code:"Iraq"},{name:"Ireland",currency:"EUR",code:"Ireland"},{name:"Israel",currency:"ILS",code:"Israel"},{name:"Italy",currency:"EUR",code:"Italy"},{name:"Jamaica",currency:"JMD",code:"Jamaica"},{name:"Japan",currency:"JPY",code:"Japan"},{name:"Jordan",currency:"JOD",code:"Jordan"},{name:"Kazakhstan",currency:"KZT",code:"Kazakhstan"},{name:"Kenya",currency:"KES",code:"Kenya"},{name:"Kuwait",currency:"KWD",code:"Kuwait"},{name:"Lebanon",currency:"LBP",code:"Lebanon"},{name:"Malaysia",currency:"MYR",code:"Malaysia"},{name:"Maldives",currency:"MVR",code:"Maldives"},{name:"Mexico",currency:"MXN",code:"Mexico"},{name:"Monaco",currency:"EUR",code:"Monaco"},{name:"Mongolia",currency:"MNT",code:"Mongolia"},{name:"Morocco",currency:"MAD",code:"Morocco"},{name:"Myanmar",currency:"MMK",code:"Myanmar"},{name:"Nepal",currency:"NPR",code:"Nepal"},{name:"Netherlands",currency:"EUR",code:"Netherlands"},{name:"New Zealand",currency:"NZD",code:"New Zealand"},{name:"Nigeria",currency:"NGN",code:"Nigeria"},{name:"Norway",currency:"NOK",code:"Norway"},{name:"Oman",currency:"OMR",code:"Oman"},{name:"Pakistan",currency:"PKR",code:"Pakistan"},{name:"Panama",currency:"USD",code:"Panama"},{name:"Peru",currency:"PEN",code:"Peru"},{name:"Philippines",currency:"PHP",code:"Philippines"},{name:"Poland",currency:"PLN",code:"Poland"},{name:"Portugal",currency:"EUR",code:"Portugal"},{name:"Qatar",currency:"QAR",code:"Qatar"},{name:"Romania",currency:"RON",code:"Romania"},{name:"Russia",currency:"RUB",code:"Russia"},{name:"Saudi Arabia",currency:"SAR",code:"Saudi Arabia"},{name:"Singapore",currency:"SGD",code:"Singapore"},{name:"South Africa",currency:"ZAR",code:"South Africa"},{name:"South Korea",currency:"KRW",code:"South Korea"},{name:"Spain",currency:"EUR",code:"Spain"},{name:"Sri Lanka",currency:"LKR",code:"Sri Lanka"},{name:"Sweden",currency:"SEK",code:"Sweden"},{name:"Switzerland",currency:"CHF",code:"Switzerland"},{name:"Taiwan",currency:"TWD",code:"Taiwan"},{name:"Thailand",currency:"THB",code:"Thailand"},{name:"Tunisia",currency:"TND",code:"Tunisia"},{name:"Türkiye",currency:"TRY",code:"Türkiye"},{name:"Uganda",currency:"UGX",code:"Uganda"},{name:"Ukraine",currency:"UAH",code:"Ukraine"},{name:"United Arab Emirates",currency:"AED",code:"United Arab Emirates"},{name:"United Kingdom",currency:"GBP",code:"United Kingdom"},{name:"United States",currency:"USD",code:"United States"},{name:"Uruguay",currency:"UYU",code:"Uruguay"},{name:"Vietnam",currency:"VND",code:"Vietnam"},{name:"Zimbabwe",currency:"USD",code:"Zimbabwe"}];
+fillCountries(fallback);
 async function loadFullCountryDirectory(){
  try{
   const response=await fetch("https://restcountries.com/v3.1/all?fields=name,cca2,currencies");
-  if(!response.ok)throw Error("Country directory unavailable");
+  if(!response.ok)throw Error("directory unavailable");
   const data=await response.json();
-  const all=data.flatMap(x=>Object.keys(x.currencies||{}).map(currency=>({name:x.name?.common||x.cca2,code:x.cca2,currency})));
-  if(all.length>200)fillCountries(all);
- }catch(e){/* Keep the instant built-in country list visible. */}
+  const all=data.filter(x=>x.cca2!=="AQ").flatMap(x=>Object.keys(x.currencies||{}).map(currency=>({name:x.name?.common||x.cca2,code:x.cca2,currency})));
+  if(all.length>=248)fillCountries(all);
+  else document.getElementById("status").textContent="Country directory returned "+all.length+" entries; please refresh later.";
+ }catch(err){document.getElementById("status").textContent="Full country list could not load. Check your internet connection and refresh."; }
 }
-select.addEventListener("change",render);\nsearchInput.addEventListener("input",()=>{const q=searchInput.value.trim().toLowerCase();const match=countryEntries.find(x=>(x.name+" ("+x.currency+")").toLowerCase()===q)||countryEntries.find(x=>x.currency.toLowerCase()===q);if(match){select.value=match.currency;render();}else if(q.length>1){document.getElementById("status").textContent="Keep typing and choose a matching country from the suggestions.";}});\nsearchInput.addEventListener("change",()=>{const q=searchInput.value.trim().toLowerCase();const match=countryEntries.find(x=>(x.name+" ("+x.currency+")").toLowerCase()===q)||countryEntries.find(x=>x.name.toLowerCase()===q)||countryEntries.find(x=>x.currency.toLowerCase()===q);if(match){select.value=match.currency;searchInput.value=match.name+" ("+match.currency+")";render();}else{document.getElementById("status").textContent="Please choose a country from the suggestions.";}});
+searchInput.addEventListener("input",()=>showSuggestions(searchInput.value));
+searchInput.addEventListener("keydown",ev=>{
+ const options=[...suggestionBox.querySelectorAll("button.suggestion")];
+ if(ev.key==="ArrowDown"&&options.length){ev.preventDefault();activeIndex=Math.min(activeIndex+1,options.length-1);options.forEach((x,i)=>x.classList.toggle("active",i===activeIndex));}
+ else if(ev.key==="ArrowUp"&&options.length){ev.preventDefault();activeIndex=Math.max(activeIndex-1,0);options.forEach((x,i)=>x.classList.toggle("active",i===activeIndex));}
+ else if(ev.key==="Enter"&&activeIndex>=0&&options[activeIndex]){ev.preventDefault();options[activeIndex].click();}
+ else if(ev.key==="Escape")closeSuggestions();
+});
+document.addEventListener("click",ev=>{if(!ev.target.closest(".search-wrap"))closeSuggestions();});
 document.getElementById("year").textContent=new Date().getFullYear();
-loadFullCountryDirectory();</script>
+loadFullCountryDirectory();
+</script>
 </body></html>
