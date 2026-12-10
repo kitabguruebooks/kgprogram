@@ -26,35 +26,133 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 .book-lookup{margin:22px 0 4px;padding:20px;background:#111;border:1px solid #383838;border-radius:14px}.book-search-row{display:grid;grid-template-columns:1fr auto;gap:10px}.book-search-row button{background:var(--gold);color:#111;border:0;border-radius:10px;padding:0 20px;font-weight:750;font-size:15px;cursor:pointer}.book-search-row button:disabled{opacity:.6;cursor:wait}.book-help{font-size:12px;color:var(--muted);margin:9px 0}.book-results{display:grid;gap:8px;margin-top:12px}.book-result{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#202020;color:#fff;border:1px solid #3b3b3b;border-radius:10px;padding:12px;cursor:pointer}.book-result:hover{border-color:var(--gold)}.book-result img{width:42px;height:58px;object-fit:cover;border-radius:4px}.book-result strong{display:block}.book-result small{color:#aaa}.book-quote{display:none;margin-top:14px;padding:16px;border:1px solid #66571c;border-radius:12px;background:#211d0e}.book-quote.show{display:block}.book-quote h3{margin:0 0 6px;font-size:18px}.book-quote .quote-price{font-size:24px;color:var(--gold);font-weight:800;margin-top:8px}.book-quote .quote-meta{font-size:12px;color:#bbb;margin-top:6px}.category-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}.category-actions span{font-size:12px;color:#bbb;width:100%}.category-choice{background:#202020;border:1px solid #555;color:#eee;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer}.category-choice:hover,.category-choice.active{background:#123b25;border-color:#24864d;color:#72e6a0}
 .pill{display:inline-block;color:var(--gold);border:1px solid #66571c;border-radius:999px;padding:4px 9px;font-size:11px;margin-top:12px}.quote-category{display:inline-block;margin-top:10px;padding:6px 11px;border-radius:8px;background:#123b25;border:1px solid #24864d;color:#72e6a0;font-size:13px;font-weight:800}.book-quote .quote-price{color:#72e6a0}
 @media(max-width:680px){.wrap{padding:30px 16px}.panel{padding:18px}.cards{grid-template-columns:1fr}.card{min-height:145px}.country-row{grid-template-columns:1fr}.rate{text-align:left;padding:0}.book-search-row{grid-template-columns:1fr}.book-search-row button{padding:14px}}
+ 
+/* Refined layout: country prices first, book lookup second */
+.wrap{max-width:1040px;padding:30px 24px 44px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:12px}
+.language-control{display:flex;align-items:center;gap:9px;min-width:190px}
+.language-control label{margin:0;color:var(--muted);font-size:12px}
+.language-control select{width:auto;min-width:140px;padding:9px 30px 9px 11px;font-size:13px}
+h1{margin:8px 0 8px;max-width:780px}
+.intro{max-width:760px;margin:0 0 18px;font-size:14px}
+.panel{padding:23px;margin:16px 0;border-radius:16px}
+.section-heading h2,.prices-heading h2{font-size:18px;margin:0;font-weight:800}
+.section-heading p{margin:5px 0 0;color:var(--muted);font-size:13px;max-width:760px}
+.country-row{grid-template-columns:minmax(0,1fr) auto;align-items:end;margin-top:18px}
+.country-row .search-wrap{max-width:680px}
+.country-row input{padding:12px 14px}
+.rate{font-size:12px;min-width:150px}
+.prices-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:23px}
+.prices-heading span{color:var(--muted);font-size:12px}
+.cards{margin-top:12px;gap:12px}
+.card{min-height:150px;padding:16px;border-radius:13px}
+.card-top{display:flex;align-items:center;gap:9px}
+.card .emoji{font-size:20px}
+.card h3{font-size:15px;margin:0}
+.range{font-size:clamp(20px,2.5vw,27px);padding-top:20px}
+.sub{font-size:11px;line-height:1.45}
+.note{margin:12px 0 0;font-size:12px}
+.country-panel .status{margin-top:8px}
+.book-lookup{margin-top:18px;padding:23px}
+.book-search-row{grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:16px}
+.book-search-row input{min-width:0;padding:12px 14px}
+.book-search-row button{min-width:116px;padding:0 17px}
+.book-help{font-size:13px;line-height:1.55}
+.book-results{display:grid;gap:7px;margin-top:12px}
+.book-result{padding:10px 12px;min-height:66px;align-items:center}
+.book-result img{width:43px;height:58px;flex:0 0 43px}
+.book-result strong{font-size:13px;line-height:1.35}
+.book-result small{display:block;font-size:11px;line-height:1.4;margin-top:3px}
+.book-result.selected-result{border-color:#24864d;background:#10251a}
+.other-books-heading{font-size:12px;color:var(--muted);font-weight:750;margin:15px 0 7px;text-transform:uppercase;letter-spacing:.06em}
+.other-books-heading[hidden]{display:none}
+.book-quote{margin:12px 0 0;padding:16px;border:1px solid #24864d;background:linear-gradient(120deg,#13281b,#211d0e);display:none;grid-template-columns:minmax(0,1fr) minmax(190px,.58fr);gap:14px;align-items:center}
+.book-quote.show{display:grid}
+.quote-details h3{font-size:17px;line-height:1.35;margin:0 0 6px}
+.quote-category{margin-top:9px}
+.quote-side{border-left:1px solid #ffffff24;padding-left:16px}
+.book-quote .quote-price{font-size:clamp(21px,2.3vw,27px);line-height:1.2;margin:8px 0;color:#72e6a0}
+.book-quote .quote-meta{font-size:11px;line-height:1.45}
+.category-actions{margin-top:10px}
+.category-actions span{font-size:11px}
+.category-choice{padding:7px 9px}
+.footer{margin-top:24px}
+@media(max-width:700px){
+ .wrap{padding:22px 14px 32px}
+ .panel{padding:16px;margin:12px 0}
+ .topbar{align-items:flex-start}
+ .language-control{min-width:0;gap:5px;flex-direction:column;align-items:flex-end}
+ .language-control select{min-width:120px;max-width:150px;padding:8px 8px;font-size:12px}
+ h1{font-size:clamp(28px,8vw,38px)}
+ .intro{font-size:13px;margin-bottom:12px}
+ .country-row{grid-template-columns:1fr;gap:6px;margin-top:13px}
+ .rate{text-align:left;padding:0}
+ .prices-heading{margin-top:18px}
+ .cards{grid-template-columns:1fr;gap:8px}
+ .card{min-height:unset;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px}
+ .card-top{grid-column:1;grid-row:1}
+ .card .range{grid-column:2;grid-row:1 / span 2;text-align:right;padding:0;font-size:clamp(18px,5vw,23px);white-space:nowrap}
+ .card .sub{grid-column:1;grid-row:2;margin-top:3px}
+ .book-lookup{padding:16px}
+ .book-search-row{grid-template-columns:minmax(0,1fr) 104px;gap:7px}
+ .book-search-row input{font-size:14px;padding:12px 10px}
+ .book-search-row button{min-width:0;padding:0 8px;font-size:13px}
+ .book-quote.show{grid-template-columns:1fr;gap:8px}
+ .quote-side{border-left:0;border-top:1px solid #ffffff24;padding:10px 0 0}
+ .book-quote .quote-price{font-size:23px}
+ .book-result{padding:9px;gap:9px}
+ .book-result img{width:38px;height:52px;flex-basis:38px}
+}
+@media(max-width:360px){
+ .book-search-row{grid-template-columns:1fr}
+ .book-search-row button{padding:11px}
+}
 </style>
 </head>
 <body>
 <main class="wrap">
-<div class="brand">Kitab Guru</div>
-<h1>Wholesale eBook<br>Price Calculator</h1>
-<p class="intro">Select your country to view estimated wholesale prices in your local currency.</p>
-<section class="panel" aria-label="Country and wholesale prices">
-<div class="country-row"><div class="search-wrap"><label for="countrySearch">Search country or currency</label><input id="countrySearch" placeholder="Tap to choose or type a country…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="countrySuggestions"><div id="countrySuggestions" class="suggestions" role="listbox"></div><select id="country" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px"></select></div><div class="rate" id="rate">Prices converted instantly</div></div>
-<div class="book-lookup">
- <label for="bookQuery">Find a book by title or ISBN</label>
+<div class="topbar">
+ <div class="brand">Kitab Guru</div>
+ <div class="language-control"><label for="languageSelect" id="languageLabel">Language</label><select id="languageSelect" aria-label="Choose display language">
+  <option value="en">English</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option><option value="ur">اردو</option><option value="ar">العربية</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="zh">简体中文</option><option value="ja">日本語</option><option value="id">Bahasa Indonesia</option><option value="tr">Türkçe</option><option value="ru">Русский</option><option value="it">Italiano</option>
+ </select></div>
+</div>
+<h1 id="mainHeading">Wholesale eBook Price Calculator</h1>
+<p class="intro" id="mainIntro">Choose the country where you are located to see the estimated wholesale prices in your local currency.</p>
+
+<section class="panel country-panel" aria-label="Country and wholesale prices">
+ <div class="section-heading"><div><h2 id="countrySectionTitle">1. Choose your country</h2><p id="countryHelp">Search for your country to check the wholesale price in your currency.</p></div></div>
+ <div class="country-row">
+  <div class="search-wrap">
+   <label for="countrySearch" id="countryLabel">Search country or currency</label>
+   <input id="countrySearch" placeholder="Type your country or currency…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="countrySuggestions">
+   <div id="countrySuggestions" class="suggestions" role="listbox"></div>
+   <select id="country" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px"></select>
+  </div>
+  <div class="rate" id="rate">Prices shown in selected currency</div>
+ </div>
+ <div class="prices-heading"><h2 id="pricesTitle">Estimated wholesale prices</h2><span id="pricesSub">Per eBook</span></div>
+ <div class="cards" aria-live="polite">
+  <article class="card"><div class="card-top"><div class="emoji">📖</div><h3 id="fictionTitle">Fiction</h3></div><div class="range" id="fiction">₹50 – ₹120</div><div class="sub" id="fictionSub">Per eBook</div></article>
+  <article class="card"><div class="card-top"><div class="emoji">📚</div><h3 id="nonfictionTitle">Non-fiction</h3></div><div class="range" id="nonfiction">₹99 – ₹250</div><div class="sub" id="nonfictionNote">Most titles: ₹99 – ₹199; some titles may cost up to ₹250</div></article>
+  <article class="card"><div class="card-top"><div class="emoji">🎓</div><h3 id="textbookTitle">Textbooks</h3></div><div class="range" id="textbook">₹150 – ₹1,000</div><div class="sub" id="textbookSub">Final price depends on the specific book</div></article>
+ </div>
+ <p class="note" id="priceNote">Prices are indicative wholesale estimates, not retail prices. Final prices and availability are confirmed by Kitab Guru.</p>
+ <div class="status" id="status" role="status">Select a country to see converted wholesale prices.</div>
+</section>
+
+<section class="panel book-lookup" aria-label="Book category and wholesale price lookup">
+ <div class="section-heading book-section-heading"><div><h2 id="bookSectionTitle">2. Search a book and check its category</h2><p id="bookHelp">Enter a book title or ISBN. Choose a result to see whether it is Fiction, Non-fiction or a Textbook, along with its estimated wholesale price.</p></div></div>
  <div class="book-search-row">
-  <input id="bookQuery" type="search" placeholder="Enter book title or ISBN" autocomplete="off">
+  <input id="bookQuery" type="search" placeholder="Enter a book title or ISBN…" autocomplete="off">
   <button id="bookSearchBtn" type="button">Search book</button>
  </div>
- <p class="book-help">Search the public Open Library catalogue by title or ISBN. Select the matching book to see its likely category and estimated price for your selected country.</p>
  <div id="bookStatus" class="status" role="status" aria-live="polite"></div>
- <div id="bookResults" class="book-results"></div>
  <div id="bookQuote" class="book-quote" aria-live="polite"></div>
-</div>
-<div class="cards" aria-live="polite">
-<article class="card"><div class="emoji">📖</div><h2>Fiction</h2><div class="range" id="fiction">₹50 – ₹120</div><div class="sub">Per eBook</div></article>
-<article class="card"><div class="emoji">📚</div><h2>Non-fiction</h2><div class="range" id="nonfiction">₹99 – ₹250</div><div class="sub" id="nonfictionNote">Most titles: ₹99 – ₹199; some titles may cost up to ₹250</div></article>
-<article class="card"><div class="emoji">🎓</div><h2>Textbooks</h2><div class="range" id="textbook">₹150 – ₹1,000</div><div class="sub">Final price depends on the specific book</div></article>
-</div>
-<p class="note">Prices shown are indicative wholesale ranges, not retail prices. Textbook pricing varies by title and availability. Please confirm the final quote before placing an order.</p>
-<div class="status" id="status" role="status">Select a country to see converted wholesale prices.</div><span class="pill">Indicative wholesale prices</span>
+ <div id="otherBooksHeading" class="other-books-heading" hidden>Other matching books</div>
+ <div id="bookResults" class="book-results"></div>
 </section>
-<footer class="footer">© <span id="year"></span> Kitab Guru. Converted prices are estimates; final quotes are confirmed before payment.</footer>
+<footer class="footer" id="footerText">© <span id="year"></span> Kitab Guru. All converted prices are estimates; final quotes are confirmed before payment.</footer>
 </main>
 <script>
 const select=document.getElementById("country");
