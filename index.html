@@ -159,16 +159,51 @@ const select=document.getElementById("country");
 const searchInput=document.getElementById("countrySearch");
 const suggestionBox=document.getElementById("countrySuggestions");
 let countryEntries=[],activeIndex=-1,currentCountry=null;
+const I18N={
+ en:{language:"Language",mainHeading:"Wholesale eBook Price Calculator",mainIntro:"Choose the country where you are located to see estimated wholesale prices in your local currency.",countryTitle:"1. Choose your country",countryHelp:"Search for your country to check the wholesale price in your currency.",countryLabel:"Search country or currency",countryPlaceholder:"Type your country or currency…",pricesTitle:"Estimated wholesale prices",perEbook:"Per eBook",fiction:"Fiction",nonfiction:"Non-fiction",textbook:"Textbooks",textbookSub:"Final price depends on the specific book",nonfictionIndia:"Most titles: ₹99 – ₹199; some titles may cost up to ₹250",nonfictionOther:"Indicative local-currency range; final price depends on the selected title.",priceNote:"Prices are indicative wholesale estimates, not retail prices. Final prices and availability are confirmed by Kitab Guru.",statusSelect:"Select a country to see converted wholesale prices.",statusEstimate:"Indicative wholesale prices. Final quote is confirmed before payment.",bookTitle:"2. Search a book and check its category",bookHelp:"Enter a book title or ISBN. Choose a result to see whether it is Fiction, Non-fiction or a Textbook, along with its estimated wholesale price.",bookPlaceholder:"Enter a book title or ISBN…",searchButton:"Search book",searching:"Searching the book catalogue…",found:"Found {count} relevant matches. Select the correct book:",selectPrompt:"Select a book to see its category and wholesale price.",noResults:"No relevant books found. Try another title or ISBN.",networkError:"Book search is temporarily unavailable. Please check your connection and try again.",enterQuery:"Enter a book title or ISBN first.",categoryNeed:"CATEGORY NEEDS CONFIRMATION",likely:"LIKELY CATEGORY",selected:"SELECTED CATEGORY",wrongCategory:"Wrong category? Change it:",chooseCategory:"Choose the book category:",quoteFoot:"Estimated wholesale price for {country}. Catalogue details do not confirm Kitab Guru stock or final availability.",selectedStatus:"Selected book and estimated price. You can change the category below.",otherBooks:"Other matching books",authorMissing:"Author/publication details not listed",subjects:"Subjects",priceLabel:"Estimated wholesale price",rateBase:"Base currency: INR",rateShown:"Prices shown in {currency}",footer:"Converted prices are estimates. Final quotes are confirmed before payment.",unavailable:"A price estimate is not available for this currency."},
+ hi:{language:"भाषा",mainHeading:"थोक ई-बुक मूल्य कैलकुलेटर",mainIntro:"अपनी स्थानीय मुद्रा में अनुमानित थोक मूल्य देखने के लिए अपना देश चुनें।",countryTitle:"1. अपना देश चुनें",countryHelp:"अपनी मुद्रा में थोक मूल्य देखने के लिए अपना देश खोजें।",countryLabel:"देश या मुद्रा खोजें",countryPlaceholder:"देश या मुद्रा लिखें…",pricesTitle:"अनुमानित थोक मूल्य",perEbook:"प्रति ई-बुक",fiction:"कथा साहित्य",nonfiction:"गैर-काल्पनिक",textbook:"पाठ्यपुस्तकें",textbookSub:"अंतिम मूल्य पुस्तक पर निर्भर करेगा",nonfictionIndia:"अधिकांश पुस्तकें: ₹99 – ₹199; कुछ ₹250 तक",nonfictionOther:"स्थानीय मुद्रा में अनुमानित मूल्य; अंतिम मूल्य पुस्तक पर निर्भर है।",priceNote:"ये अनुमानित थोक मूल्य हैं, खुदरा मूल्य नहीं। अंतिम मूल्य और उपलब्धता Kitab Guru पुष्टि करेगा।",statusSelect:"मूल्य देखने के लिए देश चुनें।",statusEstimate:"अनुमानित थोक मूल्य। भुगतान से पहले अंतिम कीमत की पुष्टि होगी।",bookTitle:"2. पुस्तक खोजें और उसकी श्रेणी जानें",bookHelp:"पुस्तक का नाम या ISBN लिखें। परिणाम चुनकर Fiction, Non-fiction या Textbook श्रेणी और अनुमानित थोक मूल्य देखें।",bookPlaceholder:"पुस्तक का नाम या ISBN लिखें…",searchButton:"पुस्तक खोजें",searching:"पुस्तक सूची खोज रहे हैं…",found:"{count} प्रासंगिक परिणाम मिले। सही पुस्तक चुनें:",selectPrompt:"श्रेणी और थोक मूल्य देखने के लिए पुस्तक चुनें।",noResults:"कोई प्रासंगिक पुस्तक नहीं मिली। दूसरा नाम या ISBN आज़माएँ।",networkError:"पुस्तक खोज अभी उपलब्ध नहीं है। इंटरनेट कनेक्शन जाँचें और फिर प्रयास करें।",enterQuery:"पहले पुस्तक का नाम या ISBN लिखें।",categoryNeed:"श्रेणी की पुष्टि आवश्यक",likely:"संभावित श्रेणी",selected:"चुनी गई श्रेणी",wrongCategory:"श्रेणी गलत है? बदलें:",chooseCategory:"पुस्तक की श्रेणी चुनें:",quoteFoot:"{country} के लिए अनुमानित थोक मूल्य। यह सूची Kitab Guru में उपलब्धता की पुष्टि नहीं करती।",selectedStatus:"पुस्तक चुनी गई है। नीचे श्रेणी बदल सकते हैं।",otherBooks:"अन्य मिलती-जुलती पुस्तकें",authorMissing:"लेखक/प्रकाशन विवरण उपलब्ध नहीं",subjects:"विषय",priceLabel:"अनुमानित थोक मूल्य",rateBase:"आधार मुद्रा: INR",rateShown:"मूल्य {currency} में",footer:"मुद्रा रूपांतरण अनुमानित हैं। अंतिम कीमत भुगतान से पहले तय होगी।",unavailable:"इस मुद्रा के लिए मूल्य अनुमान उपलब्ध नहीं है।"},
+ bn:{language:"ভাষা",mainHeading:"ই-বুকের পাইকারি মূল্য ক্যালকুলেটর",mainIntro:"আপনার স্থানীয় মুদ্রায় আনুমানিক পাইকারি মূল্য দেখতে দেশ নির্বাচন করুন।",countryTitle:"১. আপনার দেশ নির্বাচন করুন",countryHelp:"আপনার মুদ্রায় মূল্য দেখতে দেশের নাম খুঁজুন।",countryLabel:"দেশ বা মুদ্রা খুঁজুন",countryPlaceholder:"দেশ বা মুদ্রা লিখুন…",pricesTitle:"আনুমানিক পাইকারি মূল্য",perEbook:"প্রতি ই-বুক",fiction:"কল্পকাহিনি",nonfiction:"নন-ফিকশন",textbook:"পাঠ্যবই",textbookSub:"চূড়ান্ত মূল্য বইটির ওপর নির্ভর করে",nonfictionIndia:"বেশিরভাগ বই: ₹99 – ₹199; কিছু ₹250 পর্যন্ত",nonfictionOther:"স্থানীয় মুদ্রায় আনুমানিক মূল্য; চূড়ান্ত মূল্য বইটির ওপর নির্ভর করে।",priceNote:"এগুলো আনুমানিক পাইকারি মূল্য, খুচরা মূল্য নয়। চূড়ান্ত মূল্য ও প্রাপ্যতা Kitab Guru নিশ্চিত করবে।",statusSelect:"মূল্য দেখতে দেশ নির্বাচন করুন।",statusEstimate:"আনুমানিক পাইকারি মূল্য। পেমেন্টের আগে চূড়ান্ত মূল্য নিশ্চিত হবে।",bookTitle:"২. বই খুঁজুন এবং বিভাগ দেখুন",bookHelp:"বইয়ের নাম বা ISBN লিখুন। ফলাফল নির্বাচন করে Fiction, Non-fiction বা Textbook বিভাগ ও আনুমানিক মূল্য দেখুন।",bookPlaceholder:"বইয়ের নাম বা ISBN লিখুন…",searchButton:"বই খুঁজুন",searching:"বইয়ের каталог খোঁজা হচ্ছে…",found:"{count}টি প্রাসঙ্গিক ফলাফল। সঠিক বইটি নির্বাচন করুন:",selectPrompt:"বিভাগ ও পাইকারি মূল্য দেখতে বই নির্বাচন করুন।",noResults:"প্রাসঙ্গিক বই পাওয়া যায়নি। অন্য নাম বা ISBN চেষ্টা করুন।",networkError:"বই অনুসন্ধান এখন উপলব্ধ নয়। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",enterQuery:"প্রথমে বইয়ের নাম বা ISBN লিখুন।",categoryNeed:"বিভাগ নিশ্চিত করা দরকার",likely:"সম্ভাব্য বিভাগ",selected:"নির্বাচিত বিভাগ",wrongCategory:"বিভাগ ভুল? পরিবর্তন করুন:",chooseCategory:"বইয়ের বিভাগ নির্বাচন করুন:",quoteFoot:"{country}-এর জন্য আনুমানিক পাইকারি মূল্য। এটি Kitab Guru-তে স্টক নিশ্চিত করে না।",selectedStatus:"বই নির্বাচন করা হয়েছে। নিচে বিভাগ পরিবর্তন করতে পারেন।",otherBooks:"অন্যান্য মিল থাকা বই",authorMissing:"লেখক/প্রকাশনার তথ্য নেই",subjects:"বিষয়",priceLabel:"আনুমানিক পাইকারি মূল্য",rateBase:"মূল মুদ্রা: INR",rateShown:"মূল্য {currency}-এ",footer:"রূপান্তরিত মূল্য অনুমানভিত্তিক। পেমেন্টের আগে চূড়ান্ত মূল্য নিশ্চিত হবে।",unavailable:"এই মুদ্রায় মূল্য অনুমান পাওয়া যাচ্ছে না।"},
+ ur:{language:"زبان",mainHeading:"ای بک ہول سیل قیمت کیلکولیٹر",mainIntro:"اپنی مقامی کرنسی میں تخمینی ہول سیل قیمتیں دیکھنے کے لیے اپنا ملک منتخب کریں۔",countryTitle:"۱۔ اپنا ملک منتخب کریں",countryHelp:"اپنی کرنسی میں قیمت دیکھنے کے لیے اپنا ملک تلاش کریں۔",countryLabel:"ملک یا کرنسی تلاش کریں",countryPlaceholder:"ملک یا کرنسی لکھیں…",pricesTitle:"تخمینی ہول سیل قیمتیں",perEbook:"فی ای بک",fiction:"افسانوی ادب",nonfiction:"غیر افسانوی",textbook:"درسی کتابیں",textbookSub:"حتمی قیمت مخصوص کتاب پر منحصر ہے",nonfictionIndia:"زیادہ تر کتابیں: ₹99 – ₹199؛ کچھ ₹250 تک",nonfictionOther:"مقامی کرنسی میں تخمینی قیمت؛ حتمی قیمت کتاب پر منحصر ہے۔",priceNote:"یہ تخمینی ہول سیل قیمتیں ہیں، خوردہ قیمتیں نہیں۔ حتمی قیمت اور دستیابی Kitab Guru تصدیق کرے گا۔",statusSelect:"قیمت دیکھنے کے لیے ملک منتخب کریں۔",statusEstimate:"تخمینی ہول سیل قیمتیں۔ ادائیگی سے پہلے حتمی قیمت کی تصدیق ہوگی۔",bookTitle:"۲۔ کتاب تلاش کریں اور اس کی قسم دیکھیں",bookHelp:"کتاب کا نام یا ISBN درج کریں۔ نتیجہ منتخب کرکے Fiction، Non-fiction یا Textbook کی قسم اور تخمینی قیمت دیکھیں۔",bookPlaceholder:"کتاب کا نام یا ISBN درج کریں…",searchButton:"کتاب تلاش کریں",searching:"کتاب کی فہرست تلاش ہو رہی ہے…",found:"{count} متعلقہ نتائج ملے۔ درست کتاب منتخب کریں:",selectPrompt:"قسم اور ہول سیل قیمت دیکھنے کے لیے کتاب منتخب کریں۔",noResults:"کوئی متعلقہ کتاب نہیں ملی۔ دوسرا نام یا ISBN آزمائیں۔",networkError:"کتاب کی تلاش فی الحال دستیاب نہیں۔ انٹرنیٹ کنکشن چیک کرکے دوبارہ کوشش کریں۔",enterQuery:"پہلے کتاب کا نام یا ISBN درج کریں۔",categoryNeed:"قسم کی تصدیق ضروری ہے",likely:"ممکنہ قسم",selected:"منتخب قسم",wrongCategory:"قسم غلط ہے؟ تبدیل کریں:",chooseCategory:"کتاب کی قسم منتخب کریں:",quoteFoot:"{country} کے لیے تخمینی ہول سیل قیمت۔ یہ Kitab Guru میں دستیابی کی تصدیق نہیں ہے۔",selectedStatus:"کتاب منتخب ہوگئی۔ آپ نیچے قسم تبدیل کرسکتے ہیں۔",otherBooks:"دیگر ملتی جلتی کتابیں",authorMissing:"مصنف/اشاعت کی تفصیل دستیاب نہیں",subjects:"موضوعات",priceLabel:"تخمینی ہول سیل قیمت",rateBase:"بنیادی کرنسی: INR",rateShown:"قیمت {currency} میں",footer:"تبدیل شدہ قیمتیں تخمینی ہیں۔ ادائیگی سے پہلے حتمی قیمت کی تصدیق ہوگی۔",unavailable:"اس کرنسی کے لیے قیمت کا تخمینہ دستیاب نہیں۔"},
+ ar:{language:"اللغة",mainHeading:"حاسبة أسعار الكتب الإلكترونية بالجملة",mainIntro:"اختر بلدك لعرض الأسعار التقديرية بالجملة بعملتك المحلية.",countryTitle:"١. اختر بلدك",countryHelp:"ابحث عن بلدك لمعرفة سعر الجملة بعملتك.",countryLabel:"ابحث عن البلد أو العملة",countryPlaceholder:"اكتب اسم البلد أو العملة…",pricesTitle:"أسعار الجملة التقديرية",perEbook:"لكل كتاب إلكتروني",fiction:"أدب خيالي",nonfiction:"غير خيالي",textbook:"كتب دراسية",textbookSub:"يعتمد السعر النهائي على الكتاب",nonfictionIndia:"معظم الكتب: ₹99 – ₹199؛ وبعضها حتى ₹250",nonfictionOther:"نطاق تقديري بالعملة المحلية؛ يعتمد السعر النهائي على الكتاب.",priceNote:"هذه أسعار جملة تقديرية وليست أسعار تجزئة. تؤكد Kitab Guru السعر والتوفر النهائيين.",statusSelect:"اختر بلداً لعرض الأسعار المحوّلة.",statusEstimate:"أسعار جملة تقديرية. يتم تأكيد السعر النهائي قبل الدفع.",bookTitle:"٢. ابحث عن كتاب واعرف تصنيفه",bookHelp:"أدخل عنوان الكتاب أو رقم ISBN. اختر نتيجة لمعرفة ما إذا كان Fiction أو Non-fiction أو Textbook والسعر التقديري.",bookPlaceholder:"أدخل عنوان الكتاب أو ISBN…",searchButton:"ابحث عن كتاب",searching:"جارٍ البحث في فهرس الكتب…",found:"تم العثور على {count} نتائج ذات صلة. اختر الكتاب الصحيح:",selectPrompt:"اختر كتاباً لعرض التصنيف وسعر الجملة.",noResults:"لم يتم العثور على كتب ذات صلة. جرّب عنواناً آخر أو ISBN.",networkError:"البحث عن الكتب غير متاح مؤقتاً. تحقق من الاتصال وحاول مجدداً.",enterQuery:"أدخل عنوان الكتاب أو ISBN أولاً.",categoryNeed:"يلزم تأكيد التصنيف",likely:"التصنيف المرجح",selected:"التصنيف المحدد",wrongCategory:"التصنيف غير صحيح؟ غيّره:",chooseCategory:"اختر تصنيف الكتاب:",quoteFoot:"سعر الجملة التقديري في {country}. لا يؤكد الفهرس توفر الكتاب لدى Kitab Guru.",selectedStatus:"تم اختيار الكتاب. يمكنك تغيير التصنيف أدناه.",otherBooks:"كتب أخرى مطابقة",authorMissing:"تفاصيل المؤلف/النشر غير متاحة",subjects:"المواضيع",priceLabel:"سعر الجملة التقديري",rateBase:"العملة الأساسية: INR",rateShown:"الأسعار بعملة {currency}",footer:"الأسعار المحوّلة تقديرية. يتم تأكيد السعر النهائي قبل الدفع.",unavailable:"لا يتوفر تقدير سعر لهذه العملة."},
+ es:{language:"Idioma",mainHeading:"Calculadora de precios mayoristas de ebooks",mainIntro:"Elige tu país para ver precios mayoristas estimados en tu moneda local.",countryTitle:"1. Elige tu país",countryHelp:"Busca tu país para consultar el precio mayorista en tu moneda.",countryLabel:"Buscar país o moneda",countryPlaceholder:"Escribe tu país o moneda…",pricesTitle:"Precios mayoristas estimados",perEbook:"Por ebook",fiction:"Ficción",nonfiction:"No ficción",textbook:"Libros de texto",textbookSub:"El precio final depende del libro",nonfictionIndia:"La mayoría: ₹99 – ₹199; algunos hasta ₹250",nonfictionOther:"Rango estimado en moneda local; el precio final depende del título.",priceNote:"Son precios mayoristas orientativos, no precios minoristas. Kitab Guru confirma el precio y la disponibilidad finales.",statusSelect:"Selecciona un país para ver los precios convertidos.",statusEstimate:"Precios mayoristas orientativos. El precio final se confirma antes del pago.",bookTitle:"2. Busca un libro y consulta su categoría",bookHelp:"Introduce el título o ISBN. Elige un resultado para ver si es Ficción, No ficción o Libro de texto y su precio estimado.",bookPlaceholder:"Introduce el título o ISBN…",searchButton:"Buscar libro",searching:"Buscando en el catálogo…",found:"Se encontraron {count} resultados relevantes. Selecciona el libro correcto:",selectPrompt:"Selecciona un libro para ver su categoría y precio mayorista.",noResults:"No se encontraron libros relevantes. Prueba otro título o ISBN.",networkError:"La búsqueda no está disponible temporalmente. Comprueba tu conexión e inténtalo de nuevo.",enterQuery:"Introduce primero un título o ISBN.",categoryNeed:"CATEGORÍA POR CONFIRMAR",likely:"CATEGORÍA PROBABLE",selected:"CATEGORÍA SELECCIONADA",wrongCategory:"¿Categoría incorrecta? Cámbiala:",chooseCategory:"Elige la categoría del libro:",quoteFoot:"Precio mayorista estimado para {country}. El catálogo no confirma existencias en Kitab Guru.",selectedStatus:"Libro seleccionado. Puedes cambiar la categoría abajo.",otherBooks:"Otros libros coincidentes",authorMissing:"Datos de autor/publicación no disponibles",subjects:"Temas",priceLabel:"Precio mayorista estimado",rateBase:"Moneda base: INR",rateShown:"Precios en {currency}",footer:"Los precios convertidos son estimaciones. El precio final se confirma antes del pago.",unavailable:"No hay una estimación disponible para esta moneda."},
+ fr:{language:"Langue",mainHeading:"Calculateur de prix de gros des ebooks",mainIntro:"Choisissez votre pays pour voir les prix de gros estimés dans votre devise locale.",countryTitle:"1. Choisissez votre pays",countryHelp:"Recherchez votre pays pour consulter le prix de gros dans votre devise.",countryLabel:"Rechercher un pays ou une devise",countryPlaceholder:"Saisissez votre pays ou devise…",pricesTitle:"Prix de gros estimés",perEbook:"Par ebook",fiction:"Fiction",nonfiction:"Non-fiction",textbook:"Manuels scolaires",textbookSub:"Le prix final dépend du livre",nonfictionIndia:"La plupart : ₹99 – ₹199 ; certains jusqu’à ₹250",nonfictionOther:"Fourchette indicative en devise locale ; le prix final dépend du titre.",priceNote:"Prix de gros indicatifs, et non prix de détail. Kitab Guru confirme le prix et la disponibilité définitifs.",statusSelect:"Sélectionnez un pays pour afficher les prix convertis.",statusEstimate:"Prix de gros indicatifs. Le prix final est confirmé avant paiement.",bookTitle:"2. Rechercher un livre et voir sa catégorie",bookHelp:"Saisissez un titre ou un ISBN. Choisissez un résultat pour voir s’il s’agit de Fiction, Non-fiction ou d’un manuel, avec le prix estimé.",bookPlaceholder:"Saisissez un titre ou ISBN…",searchButton:"Rechercher",searching:"Recherche dans le catalogue…",found:"{count} résultats pertinents. Sélectionnez le bon livre :",selectPrompt:"Sélectionnez un livre pour voir sa catégorie et son prix de gros.",noResults:"Aucun livre pertinent trouvé. Essayez un autre titre ou ISBN.",networkError:"Recherche temporairement indisponible. Vérifiez votre connexion et réessayez.",enterQuery:"Saisissez d’abord un titre ou un ISBN.",categoryNeed:"CATÉGORIE À CONFIRMER",likely:"CATÉGORIE PROBABLE",selected:"CATÉGORIE SÉLECTIONNÉE",wrongCategory:"Mauvaise catégorie ? Modifier :",chooseCategory:"Choisissez la catégorie :",quoteFoot:"Prix de gros estimé pour {country}. Le catalogue ne confirme pas le stock de Kitab Guru.",selectedStatus:"Livre sélectionné. Vous pouvez modifier la catégorie ci-dessous.",otherBooks:"Autres livres correspondants",authorMissing:"Informations auteur/publication indisponibles",subjects:"Sujets",priceLabel:"Prix de gros estimé",rateBase:"Devise de base : INR",rateShown:"Prix en {currency}",footer:"Les prix convertis sont des estimations. Le prix final est confirmé avant paiement.",unavailable:"Estimation indisponible pour cette devise."},
+ pt:{language:"Idioma",mainHeading:"Calculadora de preços por atacado de ebooks",mainIntro:"Escolha seu país para ver preços estimados na sua moeda local.",countryTitle:"1. Escolha seu país",countryHelp:"Pesquise seu país para consultar o preço por atacado na sua moeda.",countryLabel:"Pesquisar país ou moeda",countryPlaceholder:"Digite seu país ou moeda…",pricesTitle:"Preços estimados por atacado",perEbook:"Por ebook",fiction:"Ficção",nonfiction:"Não ficção",textbook:"Livros didáticos",textbookSub:"O preço final depende do livro",nonfictionIndia:"A maioria: ₹99 – ₹199; alguns até ₹250",nonfictionOther:"Faixa estimada na moeda local; o preço final depende do título.",priceNote:"Preços estimados por atacado, não preços de varejo. Kitab Guru confirma o preço e a disponibilidade finais.",statusSelect:"Selecione um país para ver os preços convertidos.",statusEstimate:"Preços estimados. O valor final é confirmado antes do pagamento.",bookTitle:"2. Pesquise um livro e veja sua categoria",bookHelp:"Digite o título ou ISBN. Selecione um resultado para ver se é Ficção, Não ficção ou Livro didático e seu preço estimado.",bookPlaceholder:"Digite o título ou ISBN…",searchButton:"Pesquisar livro",searching:"Pesquisando no catálogo…",found:"{count} resultados relevantes. Selecione o livro correto:",selectPrompt:"Selecione um livro para ver a categoria e o preço por atacado.",noResults:"Nenhum livro relevante encontrado. Tente outro título ou ISBN.",networkError:"A pesquisa está temporariamente indisponível. Verifique a conexão e tente novamente.",enterQuery:"Digite primeiro um título ou ISBN.",categoryNeed:"CATEGORIA A CONFIRMAR",likely:"CATEGORIA PROVÁVEL",selected:"CATEGORIA SELECIONADA",wrongCategory:"Categoria incorreta? Altere:",chooseCategory:"Escolha a categoria do livro:",quoteFoot:"Preço estimado para {country}. O catálogo não confirma estoque na Kitab Guru.",selectedStatus:"Livro selecionado. Você pode alterar a categoria abaixo.",otherBooks:"Outros livros correspondentes",authorMissing:"Detalhes de autor/publicação indisponíveis",subjects:"Assuntos",priceLabel:"Preço estimado por atacado",rateBase:"Moeda base: INR",rateShown:"Preços em {currency}",footer:"Os preços convertidos são estimativas. O preço final é confirmado antes do pagamento.",unavailable:"Estimativa indisponível para esta moeda."},
+ de:{language:"Sprache",mainHeading:"Großhandelspreis-Rechner für E-Books",mainIntro:"Wählen Sie Ihr Land, um geschätzte Großhandelspreise in Ihrer Landeswährung zu sehen.",countryTitle:"1. Land auswählen",countryHelp:"Suchen Sie Ihr Land, um den Großhandelspreis in Ihrer Währung zu sehen.",countryLabel:"Land oder Währung suchen",countryPlaceholder:"Land oder Währung eingeben…",pricesTitle:"Geschätzte Großhandelspreise",perEbook:"Pro E-Book",fiction:"Belletristik",nonfiction:"Sachbücher",textbook:"Lehrbücher",textbookSub:"Der Endpreis hängt vom jeweiligen Buch ab",nonfictionIndia:"Die meisten: ₹99 – ₹199; einige bis ₹250",nonfictionOther:"Geschätzter Bereich in Landeswährung; der Endpreis hängt vom Titel ab.",priceNote:"Dies sind Richtwerte für Großhandelspreise, keine Einzelhandelspreise. Kitab Guru bestätigt den Endpreis und die Verfügbarkeit.",statusSelect:"Wählen Sie ein Land für umgerechnete Preise.",statusEstimate:"Geschätzte Großhandelspreise. Der Endpreis wird vor der Zahlung bestätigt.",bookTitle:"2. Buch suchen und Kategorie anzeigen",bookHelp:"Geben Sie Titel oder ISBN ein. Wählen Sie ein Ergebnis, um Kategorie und geschätzten Großhandelspreis zu sehen.",bookPlaceholder:"Buchtitel oder ISBN eingeben…",searchButton:"Buch suchen",searching:"Buchkatalog wird durchsucht…",found:"{count} passende Treffer. Wählen Sie das richtige Buch:",selectPrompt:"Wählen Sie ein Buch für Kategorie und Großhandelspreis.",noResults:"Keine passenden Bücher gefunden. Versuchen Sie einen anderen Titel oder ISBN.",networkError:"Buchsuche vorübergehend nicht verfügbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.",enterQuery:"Geben Sie zuerst einen Titel oder eine ISBN ein.",categoryNeed:"KATEGORIE MUSS BESTÄTIGT WERDEN",likely:"WAHRSCHEINLICHE KATEGORIE",selected:"AUSGEWÄHLTE KATEGORIE",wrongCategory:"Falsche Kategorie? Ändern:",chooseCategory:"Buchkategorie auswählen:",quoteFoot:"Geschätzter Großhandelspreis für {country}. Der Katalog bestätigt keinen Lagerbestand bei Kitab Guru.",selectedStatus:"Buch ausgewählt. Die Kategorie kann unten geändert werden.",otherBooks:"Weitere passende Bücher",authorMissing:"Autor-/Veröffentlichungsdaten nicht verfügbar",subjects:"Themen",priceLabel:"Geschätzter Großhandelspreis",rateBase:"Basiswährung: INR",rateShown:"Preise in {currency}",footer:"Umgerechnete Preise sind Schätzungen. Der Endpreis wird vor der Zahlung bestätigt.",unavailable:"Für diese Währung ist keine Preisschätzung verfügbar."},
+ zh:{language:"语言",mainHeading:"电子书批发价格计算器",mainIntro:"选择您所在的国家/地区，查看当地货币的预估批发价格。",countryTitle:"1. 选择国家/地区",countryHelp:"搜索所在国家/地区，查看当地货币的批发价格。",countryLabel:"搜索国家/地区或货币",countryPlaceholder:"输入国家/地区或货币…",pricesTitle:"预估批发价格",perEbook:"每本电子书",fiction:"小说",nonfiction:"非虚构类",textbook:"教科书",textbookSub:"最终价格取决于具体书籍",nonfictionIndia:"多数书籍：₹99 – ₹199；部分最高 ₹250",nonfictionOther:"当地货币预估范围；最终价格取决于具体书籍。",priceNote:"此处为预估批发价，并非零售价。最终价格和库存由 Kitab Guru 确认。",statusSelect:"请选择国家/地区以查看换算后的价格。",statusEstimate:"预估批发价格。付款前确认最终报价。",bookTitle:"2. 搜索书籍并查看分类",bookHelp:"输入书名或 ISBN。选择结果后查看其属于小说、非虚构类还是教科书，以及预估批发价格。",bookPlaceholder:"输入书名或 ISBN…",searchButton:"搜索书籍",searching:"正在搜索图书目录…",found:"找到 {count} 个相关结果。请选择正确的书籍：",selectPrompt:"选择一本书以查看分类和批发价格。",noResults:"未找到相关书籍。请尝试其他书名或 ISBN。",networkError:"暂时无法搜索书籍。请检查网络连接后重试。",enterQuery:"请先输入书名或 ISBN。",categoryNeed:"需要确认分类",likely:"可能的分类",selected:"已选分类",wrongCategory:"分类不正确？修改：",chooseCategory:"选择书籍分类：",quoteFoot:"{country} 的预估批发价格。目录信息不代表 Kitab Guru 有库存。",selectedStatus:"已选择书籍。您可以在下方更改分类。",otherBooks:"其他匹配书籍",authorMissing:"暂无作者/出版信息",subjects:"主题",priceLabel:"预估批发价格",rateBase:"基础货币：INR",rateShown:"价格单位：{currency}",footer:"换算价格仅供参考。付款前确认最终报价。",unavailable:"此货币暂无价格估算。"},
+ ja:{language:"言語",mainHeading:"電子書籍の卸売価格計算ツール",mainIntro:"お住まいの国を選択すると、現地通貨での卸売価格の目安を確認できます。",countryTitle:"1. 国を選択",countryHelp:"国を検索して、現地通貨での卸売価格を確認してください。",countryLabel:"国または通貨を検索",countryPlaceholder:"国名または通貨を入力…",pricesTitle:"卸売価格の目安",perEbook:"電子書籍1冊あたり",fiction:"フィクション",nonfiction:"ノンフィクション",textbook:"教科書",textbookSub:"最終価格は書籍によって異なります",nonfictionIndia:"多くの書籍：₹99～₹199、一部は₹250まで",nonfictionOther:"現地通貨での目安です。最終価格は書籍によって異なります。",priceNote:"表示価格は卸売価格の目安で、小売価格ではありません。最終価格と在庫はKitab Guruが確認します。",statusSelect:"国を選択して換算価格を表示してください。",statusEstimate:"卸売価格の目安です。最終価格は支払い前に確認します。",bookTitle:"2. 書籍を検索してカテゴリーを確認",bookHelp:"書名またはISBNを入力してください。検索結果を選ぶと、カテゴリーと卸売価格の目安が表示されます。",bookPlaceholder:"書名またはISBNを入力…",searchButton:"書籍を検索",searching:"書籍カタログを検索中…",found:"関連する候補が{count}件見つかりました。書籍を選択してください：",selectPrompt:"書籍を選択してカテゴリーと卸売価格を確認してください。",noResults:"該当する書籍が見つかりません。別の書名またはISBNをお試しください。",networkError:"現在、書籍検索を利用できません。接続を確認して再試行してください。",enterQuery:"書名またはISBNを入力してください。",categoryNeed:"カテゴリーの確認が必要",likely:"推定カテゴリー",selected:"選択したカテゴリー",wrongCategory:"カテゴリーが違いますか？変更：",chooseCategory:"カテゴリーを選択：",quoteFoot:"{country}向けの卸売価格の目安です。Kitab Guruの在庫を保証するものではありません。",selectedStatus:"書籍が選択されました。下でカテゴリーを変更できます。",otherBooks:"その他の候補",authorMissing:"著者・出版情報はありません",subjects:"分野",priceLabel:"卸売価格の目安",rateBase:"基準通貨：INR",rateShown:"表示通貨：{currency}",footer:"換算価格は目安です。最終価格は支払い前に確認します。",unavailable:"この通貨の価格目安はありません。"},
+ id:{language:"Bahasa",mainHeading:"Kalkulator Harga Grosir eBook",mainIntro:"Pilih negara Anda untuk melihat perkiraan harga grosir dalam mata uang lokal.",countryTitle:"1. Pilih negara Anda",countryHelp:"Cari negara Anda untuk melihat harga grosir dalam mata uang lokal.",countryLabel:"Cari negara atau mata uang",countryPlaceholder:"Ketik negara atau mata uang…",pricesTitle:"Perkiraan harga grosir",perEbook:"Per eBook",fiction:"Fiksi",nonfiction:"Nonfiksi",textbook:"Buku teks",textbookSub:"Harga akhir bergantung pada judul buku",nonfictionIndia:"Sebagian besar: ₹99 – ₹199; beberapa hingga ₹250",nonfictionOther:"Kisaran perkiraan dalam mata uang lokal; harga akhir bergantung pada judul.",priceNote:"Harga ini adalah perkiraan grosir, bukan harga eceran. Harga akhir dan ketersediaan dikonfirmasi oleh Kitab Guru.",statusSelect:"Pilih negara untuk melihat harga yang dikonversi.",statusEstimate:"Perkiraan harga grosir. Harga akhir dikonfirmasi sebelum pembayaran.",bookTitle:"2. Cari buku dan lihat kategorinya",bookHelp:"Masukkan judul buku atau ISBN. Pilih hasil untuk melihat kategori dan perkiraan harga grosir.",bookPlaceholder:"Masukkan judul buku atau ISBN…",searchButton:"Cari buku",searching:"Mencari katalog buku…",found:"Ditemukan {count} hasil relevan. Pilih buku yang tepat:",selectPrompt:"Pilih buku untuk melihat kategori dan harga grosir.",noResults:"Buku yang relevan tidak ditemukan. Coba judul atau ISBN lain.",networkError:"Pencarian buku sementara tidak tersedia. Periksa koneksi lalu coba lagi.",enterQuery:"Masukkan judul buku atau ISBN terlebih dahulu.",categoryNeed:"KATEGORI PERLU DIPASTIKAN",likely:"KATEGORI PERKIRAAN",selected:"KATEGORI DIPILIH",wrongCategory:"Kategori salah? Ubah:",chooseCategory:"Pilih kategori buku:",quoteFoot:"Perkiraan harga grosir untuk {country}. Katalog tidak mengonfirmasi stok Kitab Guru.",selectedStatus:"Buku dipilih. Anda dapat mengubah kategori di bawah.",otherBooks:"Buku lain yang cocok",authorMissing:"Detail penulis/publikasi tidak tersedia",subjects:"Subjek",priceLabel:"Perkiraan harga grosir",rateBase:"Mata uang dasar: INR",rateShown:"Harga dalam {currency}",footer:"Harga konversi hanya perkiraan. Harga akhir dikonfirmasi sebelum pembayaran.",unavailable:"Perkiraan harga tidak tersedia untuk mata uang ini."},
+ tr:{language:"Dil",mainHeading:"E-kitap Toptan Fiyat Hesaplayıcı",mainIntro:"Yerel para biriminizde tahmini toptan fiyatları görmek için ülkenizi seçin.",countryTitle:"1. Ülkenizi seçin",countryHelp:"Para biriminizdeki toptan fiyatı görmek için ülkenizi arayın.",countryLabel:"Ülke veya para birimi ara",countryPlaceholder:"Ülkenizi veya para birimini yazın…",pricesTitle:"Tahmini toptan fiyatlar",perEbook:"E-kitap başına",fiction:"Kurgu",nonfiction:"Kurgu dışı",textbook:"Ders kitapları",textbookSub:"Nihai fiyat kitaba bağlıdır",nonfictionIndia:"Çoğu kitap: ₹99 – ₹199; bazıları ₹250'ye kadar",nonfictionOther:"Yerel para biriminde tahmini aralık; nihai fiyat kitaba bağlıdır.",priceNote:"Bunlar perakende değil, tahmini toptan fiyatlardır. Nihai fiyat ve stok Kitab Guru tarafından doğrulanır.",statusSelect:"Dönüştürülmüş fiyatları görmek için ülke seçin.",statusEstimate:"Tahmini toptan fiyatlar. Nihai teklif ödeme öncesinde doğrulanır.",bookTitle:"2. Kitap arayın ve kategorisini görün",bookHelp:"Kitap başlığını veya ISBN'yi girin. Kategoriyi ve tahmini toptan fiyatı görmek için bir sonuç seçin.",bookPlaceholder:"Kitap başlığı veya ISBN girin…",searchButton:"Kitap ara",searching:"Kitap kataloğu aranıyor…",found:"{count} ilgili sonuç bulundu. Doğru kitabı seçin:",selectPrompt:"Kategori ve toptan fiyatı görmek için kitap seçin.",noResults:"İlgili kitap bulunamadı. Başka bir başlık veya ISBN deneyin.",networkError:"Kitap araması geçici olarak kullanılamıyor. Bağlantınızı kontrol edip tekrar deneyin.",enterQuery:"Önce kitap başlığı veya ISBN girin.",categoryNeed:"KATEGORİ ONAYLANMALI",likely:"OLASI KATEGORİ",selected:"SEÇİLEN KATEGORİ",wrongCategory:"Kategori yanlış mı? Değiştir:",chooseCategory:"Kitap kategorisini seçin:",quoteFoot:"{country} için tahmini toptan fiyat. Katalog, Kitab Guru stok durumunu doğrulamaz.",selectedStatus:"Kitap seçildi. Kategoriyi aşağıdan değiştirebilirsiniz.",otherBooks:"Diğer eşleşen kitaplar",authorMissing:"Yazar/yayın bilgisi yok",subjects:"Konular",priceLabel:"Tahmini toptan fiyat",rateBase:"Temel para birimi: INR",rateShown:"Fiyatlar {currency} cinsinden",footer:"Dönüştürülen fiyatlar tahminidir. Nihai teklif ödeme öncesinde doğrulanır.",unavailable:"Bu para birimi için fiyat tahmini yok."},
+ ru:{language:"Язык",mainHeading:"Калькулятор оптовых цен на электронные книги",mainIntro:"Выберите страну, чтобы увидеть примерные оптовые цены в местной валюте.",countryTitle:"1. Выберите страну",countryHelp:"Найдите свою страну, чтобы узнать оптовую цену в вашей валюте.",countryLabel:"Поиск страны или валюты",countryPlaceholder:"Введите страну или валюту…",pricesTitle:"Примерные оптовые цены",perEbook:"За электронную книгу",fiction:"Художественная литература",nonfiction:"Нон-фикшн",textbook:"Учебники",textbookSub:"Итоговая цена зависит от книги",nonfictionIndia:"Большинство: ₹99 – ₹199; некоторые до ₹250",nonfictionOther:"Ориентировочный диапазон в местной валюте; цена зависит от книги.",priceNote:"Это ориентировочные оптовые, а не розничные цены. Итоговую цену и наличие подтверждает Kitab Guru.",statusSelect:"Выберите страну для просмотра пересчитанных цен.",statusEstimate:"Ориентировочные оптовые цены. Итоговая цена подтверждается до оплаты.",bookTitle:"2. Найдите книгу и узнайте её категорию",bookHelp:"Введите название книги или ISBN. Выберите результат, чтобы увидеть категорию и примерную оптовую цену.",bookPlaceholder:"Введите название книги или ISBN…",searchButton:"Найти книгу",searching:"Поиск в каталоге книг…",found:"Найдено подходящих результатов: {count}. Выберите нужную книгу:",selectPrompt:"Выберите книгу, чтобы увидеть категорию и оптовую цену.",noResults:"Подходящие книги не найдены. Попробуйте другое название или ISBN.",networkError:"Поиск книг временно недоступен. Проверьте подключение и повторите попытку.",enterQuery:"Сначала введите название книги или ISBN.",categoryNeed:"КАТЕГОРИЮ НУЖНО УТОЧНИТЬ",likely:"ПРЕДПОЛАГАЕМАЯ КАТЕГОРИЯ",selected:"ВЫБРАННАЯ КАТЕГОРИЯ",wrongCategory:"Неверная категория? Изменить:",chooseCategory:"Выберите категорию книги:",quoteFoot:"Примерная оптовая цена для страны: {country}. Каталог не подтверждает наличие книги в Kitab Guru.",selectedStatus:"Книга выбрана. Категорию можно изменить ниже.",otherBooks:"Другие подходящие книги",authorMissing:"Данные об авторе/издании отсутствуют",subjects:"Темы",priceLabel:"Примерная оптовая цена",rateBase:"Базовая валюта: INR",rateShown:"Цены в {currency}",footer:"Пересчитанные цены являются оценочными. Итоговая цена подтверждается до оплаты.",unavailable:"Для этой валюты оценка цены недоступна."},
+ it:{language:"Lingua",mainHeading:"Calcolatore dei prezzi all'ingrosso degli ebook",mainIntro:"Scegli il tuo Paese per visualizzare i prezzi all'ingrosso stimati nella tua valuta locale.",countryTitle:"1. Scegli il tuo Paese",countryHelp:"Cerca il tuo Paese per verificare il prezzo all'ingrosso nella tua valuta.",countryLabel:"Cerca Paese o valuta",countryPlaceholder:"Digita il Paese o la valuta…",pricesTitle:"Prezzi all'ingrosso stimati",perEbook:"Per ebook",fiction:"Narrativa",nonfiction:"Saggistica",textbook:"Libri di testo",textbookSub:"Il prezzo finale dipende dal libro specifico",nonfictionIndia:"La maggior parte: ₹99 – ₹199; alcuni fino a ₹250",nonfictionOther:"Fascia indicativa in valuta locale; il prezzo finale dipende dal titolo.",priceNote:"Prezzi all'ingrosso indicativi, non prezzi al dettaglio. Kitab Guru conferma prezzo e disponibilità finali.",statusSelect:"Seleziona un Paese per visualizzare i prezzi convertiti.",statusEstimate:"Prezzi all'ingrosso indicativi. Il prezzo finale viene confermato prima del pagamento.",bookTitle:"2. Cerca un libro e controlla la categoria",bookHelp:"Inserisci il titolo o l'ISBN. Seleziona un risultato per vedere la categoria e il prezzo all'ingrosso stimato.",bookPlaceholder:"Inserisci il titolo o l'ISBN…",searchButton:"Cerca libro",searching:"Ricerca nel catalogo…",found:"Trovati {count} risultati pertinenti. Seleziona il libro corretto:",selectPrompt:"Seleziona un libro per vedere categoria e prezzo all'ingrosso.",noResults:"Nessun libro pertinente trovato. Prova un altro titolo o ISBN.",networkError:"Ricerca temporaneamente non disponibile. Controlla la connessione e riprova.",enterQuery:"Inserisci prima un titolo o un ISBN.",categoryNeed:"CATEGORIA DA CONFERMARE",likely:"CATEGORIA PROBABILE",selected:"CATEGORIA SELEZIONATA",wrongCategory:"Categoria errata? Modifica:",chooseCategory:"Scegli la categoria del libro:",quoteFoot:"Prezzo all'ingrosso stimato per {country}. Il catalogo non conferma la disponibilità presso Kitab Guru.",selectedStatus:"Libro selezionato. Puoi modificare la categoria qui sotto.",otherBooks:"Altri libri corrispondenti",authorMissing:"Dettagli autore/pubblicazione non disponibili",subjects:"Argomenti",priceLabel:"Prezzo all'ingrosso stimato",rateBase:"Valuta base: INR",rateShown:"Prezzi in {currency}",footer:"I prezzi convertiti sono stime. Il prezzo finale viene confermato prima del pagamento.",unavailable:"Stima del prezzo non disponibile per questa valuta."}
+};
+let currentLanguage="en";
+const tr=(key)=>I18N[currentLanguage]?.[key]||I18N.en[key]||key;
+const fillText=(key,values={})=>Object.entries(values).reduce((out,[name,value])=>out.replaceAll("{"+name+"}",String(value)),tr(key));
+function applyLanguage(code){
+ currentLanguage=I18N[code]?code:"en";
+ document.documentElement.lang=currentLanguage;
+ document.documentElement.dir=["ar","ur"].includes(currentLanguage)?"rtl":"ltr";
+ const ids={languageLabel:"language",mainHeading:"mainHeading",mainIntro:"mainIntro",countrySectionTitle:"countryTitle",countryHelp:"countryHelp",countryLabel:"countryLabel",pricesTitle:"pricesTitle",fictionTitle:"fiction",nonfictionTitle:"nonfiction",textbookTitle:"textbook",fictionSub:"perEbook",pricesSub:"perEbook",nonfictionNote:"nonfictionOther",textbookSub:"textbookSub",priceNote:"priceNote",bookSectionTitle:"bookTitle",bookHelp:"bookHelp",otherBooksHeading:"otherBooks"};
+ Object.entries(ids).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.textContent=tr(key);});
+ document.getElementById("countrySearch").placeholder=tr("countryPlaceholder");
+ document.getElementById("bookQuery").placeholder=tr("bookPlaceholder");
+ document.getElementById("bookSearchBtn").textContent=tr("searchButton");
+ document.getElementById("footerText").textContent="© "+new Date().getFullYear()+" Kitab Guru. "+tr("footer");
+ if(selectedBookForQuote&&selectedBookCategory)showBookQuote(selectedBookForQuote,selectedBookCategory,false);
+ if(currentBookItems.length)renderBookResults();
+ render();
+}
+
 const rates={"AED":0.0397537,"AFN":0.720606,"ALL":0.890047,"AMD":3.8988,"ANG":0.0193762,"AOA":10.0734,"ARS":17.4112,"AUD":0.0163658,"AWG":0.0193762,"AZN":0.0184128,"BAM":0.0194401,"BBD":0.0216494,"BDT":1.3591,"BGN":0.0194401,"BHD":0.00407008,"BIF":32.5688,"BMD":0.0108247,"BND":0.0139758,"BOB":0.128574,"BRL":0.0601636,"BSD":0.0108247,"BTN":0.999995,"BWP":0.158413,"BYN":0.0325325,"BZD":0.0216494,"CAD":0.0154533,"CDF":25.0532,"CHF":0.00910681,"CLF":0.000282416,"CLP":11.1632,"CNH":0.0720112,"CNY":0.0721747,"COP":37.7839,"CRC":4.81466,"CUP":0.259793,"CVE":1.09598,"CZK":0.242462,"DJF":1.92377,"DKK":0.0742812,"DOP":0.653009,"DZD":1.48765,"EGP":0.588951,"ERN":0.16237,"ETB":1.74994,"EUR":0.00994031,"FJD":0.0249174,"FKP":0.00829929,"FOK":0.0742801,"GBP":0.00829929,"GEL":0.0280392,"GGP":0.00829929,"GHS":0.128607,"GIP":0.00829929,"GMD":0.809752,"GNF":95.8347,"GTQ":0.0829052,"GYD":2.26442,"HKD":0.0847757,"HNL":0.291733,"HRK":0.0748895,"HTG":1.41949,"HUF":3.67298,"IDR":198.902,"ILS":0.0356609,"IMP":0.00829929,"IQD":16.3956,"IRR":20072.9,"ISK":1.36285,"JEP":0.00829929,"JMD":1.71226,"JOD":0.00767471,"JPY":1.72795,"KES":1.40914,"KGS":0.946778,"KHR":44.014,"KID":0.016368,"KMF":4.88991,"KPW":10.8,"KRW":14.372,"KWD":0.00338272,"KYD":0.00902021,"KZT":4.94086,"LAK":243.197,"LBP":968.81,"LKR":3.60333,"LRD":1.78082,"LSL":0.188282,"LYD":0.0701635,"MAD":0.109085,"MDL":0.199381,"MGA":49.7448,"MKD":0.606462,"MMK":22.7507,"MNT":38.8423,"MOP":0.0873195,"MRU":0.441219,"MUR":0.509446,"MVR":0.167148,"MWK":18.8806,"MXN":0.213157,"MYR":0.0446464,"MZN":0.689574,"NAD":0.188282,"NGN":14.8395,"NIO":0.399301,"NOK":0.106469,"NPR":1.59999,"NZD":0.0199412,"OMR":0.00416209,"PAB":0.0108247,"PEN":0.0376472,"PGK":0.0496907,"PHP":0.690301,"PKR":2.99675,"PLN":0.0444105,"PYG":69.8898,"QAR":0.0394019,"RON":0.053068,"RSD":1.16775,"RUB":0.891492,"RWF":16.0406,"SAR":0.0405926,"SBD":0.0871442,"SCR":0.153925,"SDG":4.91839,"SEK":0.111498,"SGD":0.0139758,"SHP":0.00829929,"SLE":0.248605,"SLL":248.605,"SOS":6.18237,"SRD":0.404391,"SSP":65.9512,"STN":0.243518,"SYP":1.31846,"SZL":0.188282,"THB":0.367,"TJS":0.100433,"TMT":0.0378853,"TND":0.0332664,"TOP":0.0262629,"TRY":0.550303,"TTD":0.0732734,"TVD":0.016368,"TWD":0.356081,"TZS":29.0485,"UAH":0.488171,"UGX":44.6546,"USD":0.0108247,"UYU":0.441729,"UZS":129.598,"VES":10.067,"VND":279.891,"VUV":1.32024,"WST":0.0303005,"XAF":6.51988,"XCD":0.0292267,"XCG":0.0193762,"XDR":0.0080828,"XOF":6.51988,"XPF":1.1861,"YER":2.5617,"ZAR":0.188201,"ZMW":0.226641,"ZWG":0.28566,"ZWL":0.28566,"INR":1};
 const fmt=(v,c)=>{try{return new Intl.NumberFormat(undefined,{style:"currency",currency:c,maximumFractionDigits:["JPY","KRW","VND","IDR","UGX","TZS","XOF","XAF"].includes(c)?0:2}).format(v)}catch{return c+" "+v.toFixed(2)}};
 const premiumCountries=new Set(["US","GB","CA","AU","NZ","IE","AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IT","LV","LI","LT","LU","MT","MC","NL","NO","PL","PT","RO","SM","SK","SI","ES","SE","CH","AD","AL","BA","ME","MK","RS","XK","SG","HK","AE"]);
 const premiumByName=new Set(["United States","United Kingdom","Canada","Australia","New Zealand","Ireland","Austria","Belgium","Bulgaria","Croatia","Cyprus","Czechia","Denmark","Estonia","Finland","France","Germany","Greece","Hungary","Iceland","Italy","Latvia","Liechtenstein","Lithuania","Luxembourg","Malta","Monaco","Netherlands","Norway","Poland","Portugal","Romania","San Marino","Slovakia","Slovenia","Spain","Sweden","Switzerland","Andorra","Albania","Bosnia and Herzegovina","Montenegro","North Macedonia","Serbia","Singapore","Hong Kong","United Arab Emirates"]);
 function render(){
  const c=select.value,r=rates[c],status=document.getElementById("status");
- if(!r){["fiction","nonfiction","textbook"].forEach(id=>document.getElementById(id).textContent="Quote on request");document.getElementById("rate").textContent=c+" rate unavailable";status.textContent="Please contact Kitab Guru for a quote in this currency.";return}
+ if(!r){["fiction","nonfiction","textbook"].forEach(id=>document.getElementById(id).textContent="Quote on request");document.getElementById("rate").textContent=c+" rate unavailable";status.textContent=tr("networkError");return}
  const isPremium=currentCountry&&(premiumCountries.has(currentCountry.code)||premiumByName.has(currentCountry.name)||["USD","CAD","AUD","NZD"].includes(c));
  const nonfictionNote=document.getElementById("nonfictionNote");
- if(nonfictionNote)nonfictionNote.textContent=c==="IN"?"Most titles: ₹99 – ₹199; some titles may cost up to ₹250":"Indicative local-currency range; final price depends on the selected title.";
+ if(nonfictionNote)nonfictionNote.textContent=c==="IN"?tr("nonfictionIndia"):tr("nonfictionOther");
  if(isPremium&&rates.USD){
   const usdPerLocal=r/rates.USD;
   document.getElementById("fiction").textContent=fmt(1.5*usdPerLocal,c)+" – "+fmt(5*usdPerLocal,c);
@@ -179,9 +214,10 @@ function render(){
   document.getElementById("nonfiction").textContent=fmt(99*r,c)+" – "+fmt(250*r,c);
   document.getElementById("textbook").textContent=fmt(150*r,c)+" – "+fmt(1000*r,c);
  }
- document.getElementById("rate").textContent=c==="INR"?"Base currency: INR":"Prices shown in "+c;
- status.textContent="Indicative wholesale prices. Final quote is confirmed before payment.";
+ document.getElementById("rate").textContent=c==="INR"?tr("rateBase"):fillText("rateShown",{currency:c});
+ status.textContent=tr("statusEstimate");
 }
+
 let isCountryEditing=false;
 function closeSuggestions(){suggestionBox.classList.remove("open");searchInput.setAttribute("aria-expanded","false");activeIndex=-1;}
 function restoreCountryField(){
@@ -246,8 +282,8 @@ searchInput.addEventListener("keydown",ev=>{
 document.addEventListener("click",ev=>{if(!ev.target.closest(".search-wrap")&&isCountryEditing)restoreCountryField();});
 
 const bookQuery=document.getElementById("bookQuery"),bookSearchBtn=document.getElementById("bookSearchBtn");
-const bookStatus=document.getElementById("bookStatus"),bookResults=document.getElementById("bookResults"),bookQuote=document.getElementById("bookQuote");
-let selectedBookForQuote=null,selectedBookCategory=null,bookLookupTimer=null,bookLookupVersion=0,bookLookupController=null,bookLookupCache=new Map();
+const bookStatus=document.getElementById("bookStatus"),bookResults=document.getElementById("bookResults"),bookQuote=document.getElementById("bookQuote"),otherBooksHeading=document.getElementById("otherBooksHeading");
+let selectedBookForQuote=null,selectedBookCategory=null,selectedBookItem=null,selectedBookKey=null,currentBookItems=[],bookLookupTimer=null,bookLookupVersion=0,bookLookupController=null,bookLookupCache=new Map();
 
 function classifyBook(volume){
  const subjects=(volume.categories||[]).map(x=>String(x).toLowerCase());
@@ -263,166 +299,145 @@ function classifyBook(volume){
  if(has(fictionTerms,allText))return "fiction";
  if(has(nonFictionTerms,allText))return "nonfiction";
  if(has(academicTerms,titleText)&&/(for students|student|textbook|study|exam|course|fundamentals|principles|introduction to)/.test(titleText))return "textbook";
- if(subjects.length)return "unknown";
  return "unknown";
 }
 function getBookPrice(category){
  const c=select.value,r=rates[c];if(!r)return null;
  const isPremium=currentCountry&&(premiumCountries.has(currentCountry.code)||premiumByName.has(currentCountry.name)||["USD","CAD","AUD","NZD"].includes(c));
  let base;
- if(isPremium&&rates.USD){
-  const multiplier=r/rates.USD;
-  if(category==="fiction")base=[1.5,5];
-  else if(category==="nonfiction")base=[3,8];
-  else base=[10,22];
-  return base.map(v=>v*multiplier);
- }
- if(category==="fiction")base=[50,120];
- else if(category==="nonfiction")base=[99,250];
- else base=[150,1000];
+ if(isPremium&&rates.USD){const multiplier=r/rates.USD;base=category==="fiction"?[1.5,5]:category==="nonfiction"?[3,8]:[10,22];return base.map(v=>v*multiplier);}
+ base=category==="fiction"?[50,120]:category==="nonfiction"?[99,250]:[150,1000];
  return base.map(v=>v*r);
 }
-function showBookQuote(book,category,autoClassified){
- selectedBookForQuote=book;selectedBookCategory=category;
- bookQuote.innerHTML="";
- const title=document.createElement("h3");title.textContent=book.title||"Selected book";
- const author=document.createElement("div");author.className="quote-meta";
- const isbn=book.industryIdentifiers?.find(x=>x.type==="ISBN_13")?.identifier||book.industryIdentifiers?.[0]?.identifier;
- author.textContent=[book.authors?.join(", "),book.publishedDate,isbn].filter(Boolean).join(" · ")||"Book details from Open Library";
- const type=document.createElement("div");type.className="quote-category";
- if(category){
-  type.textContent=({fiction:"FICTION",nonfiction:"NON-FICTION",textbook:"TEXTBOOK"}[category])+(autoClassified?" · LIKELY CATEGORY":" · SELECTED CATEGORY");
- }else{
-  type.textContent="CATEGORY NEEDS CONFIRMATION";
- }
- bookQuote.append(title,author,type);
- if(category){
-  const price=getBookPrice(category),currency=select.value;
-  if(price){
-   const priceEl=document.createElement("div");priceEl.className="quote-price";priceEl.textContent=fmt(price[0],currency)+" – "+fmt(price[1],currency);
-   bookQuote.appendChild(priceEl);
-  }else{
-   const unavailable=document.createElement("div");unavailable.className="quote-meta";unavailable.textContent="A price estimate is not available for this currency.";bookQuote.appendChild(unavailable);
-  }
- }
- const foot=document.createElement("div");foot.className="quote-meta";foot.textContent="Indicative category-based wholesale estimate for "+(currentCountry?.name||"the selected country")+". This catalogue does not confirm Kitab Guru stock or final availability.";
- bookQuote.appendChild(foot);
- const actions=document.createElement("div");actions.className="category-actions";
- const prompt=document.createElement("span");prompt.textContent=category?"Wrong category? Change it here:":"Choose the book category to calculate its estimate:";
- actions.appendChild(prompt);
- [["fiction","Fiction"],["nonfiction","Non-fiction"],["textbook","Textbook"]].forEach(([key,label])=>{
-  const choice=document.createElement("button");choice.type="button";choice.className="category-choice"+(key===category?" active":"");choice.textContent=label;
-  choice.addEventListener("click",()=>showBookQuote(book,key,false));actions.appendChild(choice);
- });
- bookQuote.appendChild(actions);bookQuote.classList.add("show");
- bookStatus.textContent="Book selected. The category and price below are estimates, not an inventory confirmation.";
+function categoryName(category){
+ return category==="fiction"?tr("fiction"):category==="nonfiction"?tr("nonfiction"):category==="textbook"?tr("textbook"):"";
 }
-window.refreshKGBookPrice=()=>{
- if(selectedBookForQuote&&selectedBookCategory)showBookQuote(selectedBookForQuote,selectedBookCategory,false);
-};
-function normalizeOpenLibraryEdition(doc){
- const identifiers=[...(doc.isbn_13||[]),...(doc.isbn_10||[])].slice(0,6).map(value=>({type:String(value).length===13?"ISBN_13":"ISBN_10",identifier:String(value)}));
- return {volumeInfo:{
-  title:doc.title||"Untitled",
-  authors:[],
-  publishedDate:doc.publish_date?.[0]||doc.publish_date||"",
-  categories:doc.subjects||[],
-  industryIdentifiers:identifiers,
-  imageLinks:doc.covers?.[0]?{thumbnail:"https://covers.openlibrary.org/b/id/"+doc.covers[0]+"-M.jpg"}:undefined
- },catalogueKey:"/isbn",source:"Open Library"};
-}
-function normalizeOpenLibraryDoc(doc){
- const identifiers=(doc.isbn||[]).slice(0,6).map(value=>({type:String(value).length===13?"ISBN_13":"ISBN_10",identifier:String(value)}));
- return {volumeInfo:{
-  title:doc.title||"Untitled",
-  authors:doc.author_name||[],
-  publishedDate:doc.first_publish_year?String(doc.first_publish_year):"",
-  categories:doc.subject||[],
-  industryIdentifiers:identifiers,
-  imageLinks:doc.cover_i?{thumbnail:"https://covers.openlibrary.org/b/id/"+doc.cover_i+"-M.jpg"}:undefined
- },catalogueKey:doc.key||"",source:"Open Library"};
-}
-function showBookResults(items){
- bookResults.innerHTML="";bookQuote.classList.remove("show");selectedBookForQuote=null;selectedBookCategory=null;
- if(!items.length){bookStatus.textContent="No matching books found in Open Library. Try a shorter title, another spelling, or the ISBN.";return;}
- bookStatus.textContent="Found "+items.length+" catalogue match(es). Select the correct book or edition:";
- items.forEach(item=>{
+function renderBookResults(){
+ bookResults.innerHTML="";
+ const remaining=currentBookItems.filter(item=>!selectedBookKey||item.catalogueKey!==selectedBookKey);
+ otherBooksHeading.hidden=!selectedBookKey||!remaining.length;
+ otherBooksHeading.textContent=tr("otherBooks");
+ remaining.slice(0,5).forEach(item=>{
   const v=item.volumeInfo||{},b=document.createElement("button");b.type="button";b.className="book-result";
+  if(item.catalogueKey===selectedBookKey)b.classList.add("selected-result");
   if(v.imageLinks?.thumbnail){const img=document.createElement("img");img.src=v.imageLinks.thumbnail;img.alt="";img.loading="lazy";b.appendChild(img);}
   const info=document.createElement("span"),title=document.createElement("strong"),meta=document.createElement("small");
   title.textContent=v.title||"Untitled";
-  meta.textContent=[v.authors?.join(", "),v.publishedDate].filter(Boolean).join(" · ")||"Author or publication details not listed";
+  meta.textContent=[v.authors?.join(", "),v.publishedDate].filter(Boolean).join(" · ")||tr("authorMissing");
   info.append(title,meta);
-  if(v.categories?.length){const subjects=document.createElement("small");subjects.textContent="Subjects: "+v.categories.slice(0,3).join(", ");info.appendChild(subjects);}
+  if(v.categories?.length){const subjects=document.createElement("small");subjects.textContent=tr("subjects")+": "+v.categories.slice(0,2).join(", ");info.appendChild(subjects);}
   b.appendChild(info);
-  b.addEventListener("click",()=>{
-   const category=classifyBook(v);
-   showBookQuote(v,category,category!=="unknown");
-  });
+  b.addEventListener("click",()=>{selectedBookItem=item;selectedBookKey=item.catalogueKey;showBookQuote(v,classifyBook(v),true);});
   bookResults.appendChild(b);
  });
 }
-function isBookIsbn(query){
- const compact=query.replace(/[\s-]/g,"");
- return /^(?:\d{9}[\dXx]|\d{13})$/.test(compact);
-}
-async function searchBook(){
- const q=bookQuery.value.trim();
- if(!q){bookStatus.textContent="Enter a book title or ISBN first.";return;}
- const version=++bookLookupVersion;
- if(bookLookupController)bookLookupController.abort();
- bookLookupController=new AbortController();
- const controller=bookLookupController;
- bookSearchBtn.disabled=true;bookStatus.textContent="Searching Open Library…";bookResults.innerHTML="";bookQuote.classList.remove("show");
- const clean=q.replace(/[\s-]/g,"");
- const isbn=isBookIsbn(q);
- const cacheKey=(isbn?"isbn:":"title:")+clean.toLowerCase();
- if(bookLookupCache.has(cacheKey)){
-  showBookResults(bookLookupCache.get(cacheKey));bookStatus.textContent="Showing saved catalogue matches. Select a book to see its category and estimate.";bookSearchBtn.disabled=false;return;
+function showBookQuote(book,category,autoClassified){
+ selectedBookForQuote=book;selectedBookCategory=category;
+ if(!selectedBookItem)selectedBookItem=currentBookItems.find(item=>item.volumeInfo===book)||null;
+ if(selectedBookItem)selectedBookKey=selectedBookItem.catalogueKey;
+ bookQuote.innerHTML="";
+ const details=document.createElement("div");details.className="quote-details";
+ const top=document.createElement("div");top.className="selected-book-top";
+ if(selectedBookItem?.volumeInfo?.imageLinks?.thumbnail){const cover=document.createElement("img");cover.src=selectedBookItem.volumeInfo.imageLinks.thumbnail;cover.alt="";cover.className="selected-book-cover";details.appendChild(cover);}
+ const copy=document.createElement("div");copy.className="selected-book-copy";
+ const title=document.createElement("h3");title.textContent=book.title||"Selected book";
+ const author=document.createElement("div");author.className="quote-meta";
+ const isbn=book.industryIdentifiers?.find(x=>x.type==="ISBN_13")?.identifier||book.industryIdentifiers?.[0]?.identifier;
+ author.textContent=[book.authors?.join(", "),book.publishedDate,isbn].filter(Boolean).join(" · ")||tr("authorMissing");
+ copy.append(title,author);
+ const type=document.createElement("div");type.className="quote-category";
+ type.textContent=category?categoryName(category).toUpperCase()+" · "+tr(autoClassified?"likely":"selected"):tr("categoryNeed");
+ copy.appendChild(type);top.appendChild(copy);details.appendChild(top);
+ const foot=document.createElement("div");foot.className="quote-meta quote-foot";foot.textContent=fillText("quoteFoot",{country:currentCountry?.name||"selected country"});
+ details.appendChild(foot);
+ const side=document.createElement("div");side.className="quote-side";
+ const priceLabel=document.createElement("div");priceLabel.className="quote-price-label";priceLabel.textContent=tr("priceLabel");side.appendChild(priceLabel);
+ if(category){
+  const price=getBookPrice(category),currency=select.value;
+  if(price){const priceEl=document.createElement("div");priceEl.className="quote-price";priceEl.textContent=fmt(price[0],currency)+" – "+fmt(price[1],currency);side.appendChild(priceEl);}
+  else{const unavailable=document.createElement("div");unavailable.className="quote-meta";unavailable.textContent=tr("unavailable");side.appendChild(unavailable);}
  }
- const fields="key,title,author_name,first_publish_year,subject,isbn,cover_i";
- const params=new URLSearchParams();
+ const actions=document.createElement("div");actions.className="category-actions";
+ const prompt=document.createElement("span");prompt.textContent=category?tr("wrongCategory"):tr("chooseCategory");actions.appendChild(prompt);
+ [["fiction","fiction"],["nonfiction","nonfiction"],["textbook","textbook"]].forEach(([key,label])=>{
+  const choice=document.createElement("button");choice.type="button";choice.className="category-choice"+(key===category?" active":"");choice.textContent=categoryName(key);choice.addEventListener("click",()=>showBookQuote(book,key,false));actions.appendChild(choice);
+ });
+ side.appendChild(actions);bookQuote.append(details,side);bookQuote.classList.add("show");
+ bookStatus.textContent=tr("selectedStatus");
+ renderBookResults();
+}
+window.refreshKGBookPrice=()=>{if(selectedBookForQuote&&selectedBookCategory)showBookQuote(selectedBookForQuote,selectedBookCategory,false);};
+
+function normalizeOpenLibraryEdition(doc){
+ const identifiers=[...(doc.isbn_13||[]),...(doc.isbn_10||[])].slice(0,6).map(value=>({type:String(value).length===13?"ISBN_13":"ISBN_10",identifier:String(value)}));
+ return {volumeInfo:{title:doc.title||"Untitled",authors:[],publishedDate:doc.publish_date?.[0]||doc.publish_date||"",categories:doc.subjects||[],industryIdentifiers:identifiers,imageLinks:doc.covers?.[0]?{thumbnail:"https://covers.openlibrary.org/b/id/"+doc.covers[0]+"-M.jpg"}:undefined},catalogueKey:"/isbn",source:"Open Library"};
+}
+function normalizeOpenLibraryDoc(doc){
+ const identifiers=(doc.isbn||[]).slice(0,6).map(value=>({type:String(value).length===13?"ISBN_13":"ISBN_10",identifier:String(value)}));
+ return {volumeInfo:{title:doc.title||"Untitled",authors:doc.author_name||[],publishedDate:doc.first_publish_year?String(doc.first_publish_year):"",categories:doc.subject||[],industryIdentifiers:identifiers,imageLinks:doc.cover_i?{thumbnail:"https://covers.openlibrary.org/b/id/"+doc.cover_i+"-M.jpg"}:undefined},catalogueKey:doc.key||((doc.title||"").toLowerCase()+"|"+(doc.author_name||[]).join(",")),source:"Open Library"};
+}
+function normalizeSearchText(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
+function relevanceScore(item,query){
+ const title=normalizeSearchText(item.volumeInfo?.title),q=normalizeSearchText(query);
+ if(!title||!q)return 0;
+ const tokens=q.split(" ").filter(Boolean);
+ if(title===q)return 120;
+ if(title.startsWith(q))return 100;
+ if(title.includes(q))return 85;
+ const hits=tokens.filter(token=>title.includes(token)).length;
+ if(hits===tokens.length)return 65+hits;
+ return hits?hits*12:0;
+}
+function showBookResults(items){
+ bookQuote.classList.remove("show");selectedBookForQuote=null;selectedBookCategory=null;selectedBookItem=null;selectedBookKey=null;
+ const seen=new Set();
+ currentBookItems=items.map(item=>({...item,score:relevanceScore(item,bookQuery.value)})).filter(item=>item.score>0).sort((a,b)=>b.score-a.score).filter(item=>{const key=normalizeSearchText(item.volumeInfo?.title)+"|"+normalizeSearchText((item.volumeInfo?.authors||[])[0]||"");if(seen.has(key))return false;seen.add(key);return true;}).slice(0,5);
+ if(!currentBookItems.length){bookResults.innerHTML="";otherBooksHeading.hidden=true;bookStatus.textContent=tr("noResults");return;}
+ bookStatus.textContent=fillText("found",{count:currentBookItems.length});
+ renderBookResults();
+}
+function isBookIsbn(query){const compact=query.replace(/[\s-]/g,"");return /^(?:\d{9}[\dXx]|\d{13})$/.test(compact);}
+async function searchBook(){
+ const q=bookQuery.value.trim();if(!q){bookStatus.textContent=tr("enterQuery");return;}
+ const version=++bookLookupVersion;if(bookLookupController)bookLookupController.abort();bookLookupController=new AbortController();const controller=bookLookupController;
+ bookSearchBtn.disabled=true;bookStatus.textContent=tr("searching");bookResults.innerHTML="";bookQuote.classList.remove("show");selectedBookForQuote=null;selectedBookCategory=null;selectedBookItem=null;selectedBookKey=null;otherBooksHeading.hidden=true;
+ const clean=q.replace(/[\s-]/g,""),isbn=isBookIsbn(q),cacheKey=(isbn?"isbn:":"title:")+clean.toLowerCase();
+ if(bookLookupCache.has(cacheKey)){showBookResults(bookLookupCache.get(cacheKey));bookSearchBtn.disabled=false;return;}
+ const fields="key,title,author_name,first_publish_year,subject,isbn,cover_i",params=new URLSearchParams();
  if(isbn)params.set("q","isbn:"+clean);else params.set("title",q);
- params.set("fields",fields);params.set("limit","10");
+ params.set("fields",fields);params.set("limit","20");
  try{
   let response=await fetch("https://openlibrary.org/search.json?"+params.toString(),{signal:controller.signal,headers:{Accept:"application/json"}});
-  if(!response.ok)throw new Error("Open Library returned HTTP "+response.status);
+  if(!response.ok)throw new Error("Open Library HTTP "+response.status);
   let data=await response.json(),docs=data.docs||[];
   if(!docs.length&&!isbn){
-   const broadParams=new URLSearchParams({q:q,fields:fields,limit:"10"});
+   const broadParams=new URLSearchParams({q:q,fields:fields,limit:"20"});
    response=await fetch("https://openlibrary.org/search.json?"+broadParams.toString(),{signal:controller.signal,headers:{Accept:"application/json"}});
-   if(!response.ok)throw new Error("Open Library broad search returned HTTP "+response.status);
+   if(!response.ok)throw new Error("Open Library search failed");
    data=await response.json();docs=data.docs||[];
   }
   let items=docs.map(normalizeOpenLibraryDoc);
   if(!items.length&&isbn){
    const editionResponse=await fetch("https://openlibrary.org/isbn/"+encodeURIComponent(clean)+".json",{signal:controller.signal,headers:{Accept:"application/json"}});
-   if(editionResponse.ok){const edition=await editionResponse.json();items=[normalizeOpenLibraryEdition(edition)];}
+   if(editionResponse.ok)items=[normalizeOpenLibraryEdition(await editionResponse.json())];
   }
   if(version!==bookLookupVersion)return;
   if(bookLookupCache.size>=60)bookLookupCache.delete(bookLookupCache.keys().next().value);
-  bookLookupCache.set(cacheKey,items);
-  showBookResults(items);
- }catch(error){
-  if(version!==bookLookupVersion)return;
-  bookStatus.textContent=error.name==="AbortError"?"":"Book search could not connect to Open Library. Please check your connection and try again.";
- }finally{
-  if(version===bookLookupVersion)bookSearchBtn.disabled=false;
- }
+  bookLookupCache.set(cacheKey,items);showBookResults(items);
+ }catch(error){if(version!==bookLookupVersion)return;bookStatus.textContent=error.name==="AbortError"?"":tr("networkError");}
+ finally{if(version===bookLookupVersion)bookSearchBtn.disabled=false;}
 }
 bookSearchBtn.addEventListener("click",()=>{clearTimeout(bookLookupTimer);searchBook();});
 bookQuery.addEventListener("input",()=>{
- clearTimeout(bookLookupTimer);
- const q=bookQuery.value.trim();
- bookLookupVersion++;
+ clearTimeout(bookLookupTimer);const q=bookQuery.value.trim();bookLookupVersion++;
  if(bookLookupController){bookLookupController.abort();bookLookupController=null;}
- if(q.length<2){
-  bookResults.innerHTML="";bookQuote.classList.remove("show");selectedBookForQuote=null;selectedBookCategory=null;bookStatus.textContent="";bookSearchBtn.disabled=false;return;
- }
- bookResults.innerHTML="";bookQuote.classList.remove("show");bookStatus.textContent="Searching the catalogue as you type…";
+ if(q.length<2){bookResults.innerHTML="";bookQuote.classList.remove("show");selectedBookForQuote=null;selectedBookCategory=null;selectedBookItem=null;selectedBookKey=null;currentBookItems=[];otherBooksHeading.hidden=true;bookStatus.textContent="";bookSearchBtn.disabled=false;return;}
+ bookResults.innerHTML="";bookQuote.classList.remove("show");selectedBookForQuote=null;selectedBookItem=null;selectedBookCategory=null;selectedBookKey=null;bookStatus.textContent=tr("searching");
  bookLookupTimer=setTimeout(()=>searchBook(),650);
 });
 bookQuery.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(bookLookupTimer);searchBook();}});
+document.getElementById("languageSelect").addEventListener("change",e=>applyLanguage(e.target.value));
+applyLanguage("en");
 document.getElementById("year").textContent=new Date().getFullYear();
 loadFullCountryDirectory();
 </script>
