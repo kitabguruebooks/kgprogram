@@ -103,7 +103,7 @@ function showSuggestions(query){
  const q=query.trim().toLowerCase();suggestionBox.innerHTML="";activeIndex=-1;
  const matches=countryEntries.filter(x=>!q||x.name.toLowerCase().includes(q)||x.currency.toLowerCase()===q||x.currency.toLowerCase().startsWith(q));
  if(!matches.length){const empty=document.createElement("div");empty.className="suggestion";empty.textContent="No matching country or currency";suggestionBox.appendChild(empty);}
- matches.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.className="suggestion";b.setAttribute("role","option");b.textContent=item.name+" ("+item.currency+")";b.addEventListener("mousedown",ev=>ev.preventDefault());b.addEventListener("touchstart",ev=>ev.preventDefault(),{passive:false});b.addEventListener("click",()=>chooseCountry(item));suggestionBox.appendChild(b);});
+ matches.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.className="suggestion";b.setAttribute("role","option");b.textContent=item.name+" ("+item.currency+")";b.addEventListener("click",()=>chooseCountry(item));suggestionBox.appendChild(b);});
  suggestionBox.classList.add("open");searchInput.setAttribute("aria-expanded","true");
 }
 function beginCountryEdit(){
@@ -136,7 +136,7 @@ async function loadFullCountryDirectory(){
 }
 searchInput.addEventListener("focus",beginCountryEdit);
 searchInput.addEventListener("input",()=>{isCountryEditing=true;showSuggestions(searchInput.value);});
-searchInput.addEventListener("blur",()=>{if(isCountryEditing)restoreCountryField();});
+searchInput.addEventListener("blur",()=>{setTimeout(()=>{if(isCountryEditing)restoreCountryField();},180);});
 searchInput.addEventListener("keydown",ev=>{
  const options=[...suggestionBox.querySelectorAll("button.suggestion")];
  if(ev.key==="ArrowDown"&&options.length){ev.preventDefault();activeIndex=Math.min(activeIndex+1,options.length-1);options.forEach((x,i)=>x.classList.toggle("active",i===activeIndex));options[activeIndex]?.scrollIntoView({block:"nearest"});}
