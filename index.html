@@ -23,8 +23,9 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 .sub{font-size:12px;color:var(--muted);margin-top:4px}
 .note{font-size:13px;color:var(--muted);margin:17px 2px 0}.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
 .footer{border-top:1px solid var(--line);padding-top:20px;margin-top:32px;color:#888;font-size:12px}
+.book-lookup{margin:22px 0 4px;padding:20px;background:#111;border:1px solid #383838;border-radius:14px}.book-search-row{display:grid;grid-template-columns:1fr auto;gap:10px}.book-search-row button{background:var(--gold);color:#111;border:0;border-radius:10px;padding:0 20px;font-weight:750;font-size:15px;cursor:pointer}.book-search-row button:disabled{opacity:.6;cursor:wait}.book-help{font-size:12px;color:var(--muted);margin:9px 0}.book-results{display:grid;gap:8px;margin-top:12px}.book-result{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#202020;color:#fff;border:1px solid #3b3b3b;border-radius:10px;padding:12px;cursor:pointer}.book-result:hover{border-color:var(--gold)}.book-result img{width:42px;height:58px;object-fit:cover;border-radius:4px}.book-result strong{display:block}.book-result small{color:#aaa}.book-quote{display:none;margin-top:14px;padding:16px;border:1px solid #66571c;border-radius:12px;background:#211d0e}.book-quote.show{display:block}.book-quote h3{margin:0 0 6px;font-size:18px}.book-quote .quote-price{font-size:24px;color:var(--gold);font-weight:800;margin-top:8px}.book-quote .quote-meta{font-size:12px;color:#bbb;margin-top:6px}
 .pill{display:inline-block;color:var(--gold);border:1px solid #66571c;border-radius:999px;padding:4px 9px;font-size:11px;margin-top:12px}
-@media(max-width:680px){.wrap{padding:30px 16px}.panel{padding:18px}.cards{grid-template-columns:1fr}.card{min-height:145px}.country-row{grid-template-columns:1fr}.rate{text-align:left;padding:0}}
+@media(max-width:680px){.wrap{padding:30px 16px}.panel{padding:18px}.cards{grid-template-columns:1fr}.card{min-height:145px}.country-row{grid-template-columns:1fr}.rate{text-align:left;padding:0}.book-search-row{grid-template-columns:1fr}.book-search-row button{padding:14px}}
 </style>
 </head>
 <body>
@@ -34,6 +35,17 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 <p class="intro">Select your country to view estimated wholesale prices in your local currency. All base prices are set in Indian rupees (INR).</p>
 <section class="panel" aria-label="Country and wholesale prices">
 <div class="country-row"><div class="search-wrap"><label for="countrySearch">Search country or currency</label><input id="countrySearch" placeholder="Start typing a country or currency…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="countrySuggestions"><div id="countrySuggestions" class="suggestions" role="listbox"></div><select id="country" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px"></select></div><div class="rate" id="rate">Prices converted instantly</div></div>
+<div class="book-lookup">
+ <label for="bookQuery">Find a book by title or ISBN</label>
+ <div class="book-search-row">
+  <input id="bookQuery" type="search" placeholder="Enter book title or ISBN" autocomplete="off">
+  <button id="bookSearchBtn" type="button">Search book</button>
+ </div>
+ <p class="book-help">We'll look up the book, identify its likely category and estimate its wholesale price using your selected country above.</p>
+ <div id="bookStatus" class="status" role="status" aria-live="polite"></div>
+ <div id="bookResults" class="book-results"></div>
+ <div id="bookQuote" class="book-quote" aria-live="polite"></div>
+</div>
 <div class="cards" aria-live="polite">
 <article class="card"><div class="emoji">📖</div><h2>Fiction</h2><div class="range" id="fiction">₹50 – ₹120</div><div class="sub">Per eBook</div></article>
 <article class="card"><div class="emoji">📚</div><h2>Non-fiction</h2><div class="range" id="nonfiction">₹99 – ₹250</div><div class="sub">Most titles: ₹99 – ₹199; some titles may cost up to ₹250</div></article>
@@ -116,6 +128,82 @@ searchInput.addEventListener("keydown",ev=>{
  else if(ev.key==="Escape")closeSuggestions();
 });
 document.addEventListener("click",ev=>{if(!ev.target.closest(".search-wrap"))closeSuggestions();});
+
+const bookQuery=document.getElementById("bookQuery"),bookSearchBtn=document.getElementById("bookSearchBtn");
+const bookStatus=document.getElementById("bookStatus"),bookResults=document.getElementById("bookResults"),bookQuote=document.getElementById("bookQuote");
+function classifyBook(volume){
+ const cats=(volume.categories||[]).join(" ").toLowerCase();
+ const text=[volume.title,volume.subtitle,volume.description,cats].filter(Boolean).join(" ").toLowerCase();
+ const fictionTerms=["fiction","novel","short stories","poetry","drama","romance","thriller","mystery","fantasy","science fiction","literary"];
+ const textbookTerms=["textbook","text book","study guide","workbook","curriculum","course book","exam preparation","exam prep","school","college","university","engineering","mathematics","physics","chemistry","biology","accounting","economics","computer science","medicine","nursing","law"];
+ const nonFictionTerms=["biography","autobiography","history","business","self-help","psychology","philosophy","religion","travel","health","politics","science","cookbook","memoir"];
+ if(textbookTerms.some(t=>text.includes(t))||/education|textbook|study aids|school books/.test(cats))return "textbook";
+ if(fictionTerms.some(t=>text.includes(t))||/fiction|literature/.test(cats))return "fiction";
+ if(nonFictionTerms.some(t=>text.includes(t))||cats)return "nonfiction";
+ return "unknown";
+}
+function getBookPrice(category){
+ const c=select.value,r=rates[c];if(!r)return null;
+ const isPremium=currentCountry&&(premiumCountries.has(currentCountry.code)||premiumByName.has(currentCountry.name));
+ let base;
+ if(isPremium&&rates.USD){
+  const multiplier=r/rates.USD;
+  if(category==="fiction")base=[3,5];
+  else if(category==="nonfiction")base=[3,8];
+  else base=[10,22];
+  return base.map(v=>v*multiplier);
+ }
+ if(category==="fiction")base=[50,120];
+ else if(category==="nonfiction")base=[99,250];
+ else base=[150,1000];
+ return base.map(v=>v*r);
+}
+function showBookQuote(book,category,autoClassified){
+ const price=getBookPrice(category),currency=select.value;
+ if(!price){bookQuote.classList.remove("show");bookStatus.textContent="A price estimate is not available for this currency.";return;}
+ bookQuote.innerHTML="";
+ const title=document.createElement("h3");title.textContent=book.title||"Selected book";
+ const author=document.createElement("div");author.className="quote-meta";author.textContent=[book.authors?.join(", "),book.industryIdentifiers?.find(x=>x.type==="ISBN_13")?.identifier].filter(Boolean).join(" · ");
+ const type=document.createElement("div");type.className="quote-meta";type.textContent="Category: "+({fiction:"Fiction",nonfiction:"Non-fiction",textbook:"Textbook"}[category])+(autoClassified?" · Automatically identified":" · Please verify category");
+ const priceEl=document.createElement("div");priceEl.className="quote-price";priceEl.textContent=fmt(price[0],currency)+" – "+fmt(price[1],currency);
+ const foot=document.createElement("div");foot.className="quote-meta";foot.textContent="Estimated wholesale price for "+(currentCountry?.name||"selected country")+". Final availability and quote must be confirmed by Kitab Guru.";
+ bookQuote.append(title,author,type,priceEl,foot);bookQuote.classList.add("show");
+}
+function showBookResults(items){
+ bookResults.innerHTML="";bookQuote.classList.remove("show");
+ if(!items.length){bookStatus.textContent="No matching books found. Try another title or ISBN.";return;}
+ bookStatus.textContent="Select the correct edition below to view its estimated wholesale price.";
+ items.forEach(item=>{
+  const v=item.volumeInfo||{},b=document.createElement("button");b.type="button";b.className="book-result";
+  if(v.imageLinks?.thumbnail){const img=document.createElement("img");img.src=v.imageLinks.thumbnail.replace("http:","https:");img.alt="";b.appendChild(img);}
+  const info=document.createElement("span"),title=document.createElement("strong"),meta=document.createElement("small");
+  title.textContent=v.title||"Untitled";meta.textContent=[v.authors?.join(", "),v.publishedDate].filter(Boolean).join(" · ");info.append(title,meta);b.appendChild(info);
+  b.addEventListener("click",()=>{
+   const category=classifyBook(v);
+   if(category==="unknown"){
+    bookStatus.textContent="We couldn't confidently identify this book's category. Choose the category to calculate its estimate.";
+    const controls=document.createElement("div");controls.className="book-results";
+    [["fiction","Fiction"],["nonfiction","Non-fiction"],["textbook","Textbook"]].forEach(([key,label])=>{const choice=document.createElement("button");choice.type="button";choice.className="book-result";choice.textContent=label;choice.addEventListener("click",()=>showBookQuote(v,key,false));controls.appendChild(choice);});
+    bookResults.appendChild(controls);return;
+   }
+   showBookQuote(v,category,true);
+  });
+  bookResults.appendChild(b);
+ });
+}
+async function searchBook(){
+ const q=bookQuery.value.trim();if(!q){bookStatus.textContent="Enter a book title or ISBN first.";return;}
+ bookSearchBtn.disabled=true;bookStatus.textContent="Searching book catalogue…";bookResults.innerHTML="";bookQuote.classList.remove("show");
+ try{
+  const isbn=/^(?:97[89])?[0-9Xx-]{10,17}$/.test(q.replace(/\s/g,""));
+  const url="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(isbn?"isbn:"+q.replace(/-/g,""):"intitle:"+q)+"&maxResults=8";
+  const response=await fetch(url);if(!response.ok)throw Error("Book search unavailable");
+  const data=await response.json();showBookResults(data.items||[]);
+ }catch(e){bookStatus.textContent="Book search is temporarily unavailable. Please try again, or contact Kitab Guru with the title/ISBN.";}
+ finally{bookSearchBtn.disabled=false;}
+}
+bookSearchBtn.addEventListener("click",searchBook);
+bookQuery.addEventListener("keydown",e=>{if(e.key==="Enter")searchBook();});
 document.getElementById("year").textContent=new Date().getFullYear();
 loadFullCountryDirectory();
 </script>
