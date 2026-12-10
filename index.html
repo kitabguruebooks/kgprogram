@@ -34,7 +34,7 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 <h1>Wholesale eBook<br>Price Calculator</h1>
 <p class="intro">Select your country to view estimated wholesale prices in your local currency.</p>
 <section class="panel" aria-label="Country and wholesale prices">
-<div class="country-row"><div class="search-wrap"><label for="countrySearch">Search country or currency</label><input id="countrySearch" placeholder="Start typing a country or currency…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="countrySuggestions"><div id="countrySuggestions" class="suggestions" role="listbox"></div><select id="country" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px"></select></div><div class="rate" id="rate">Prices converted instantly</div></div>
+<div class="country-row"><div class="search-wrap"><label for="countrySearch">Search country or currency</label><input id="countrySearch" placeholder="Tap to choose or type a country…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="countrySuggestions"><div id="countrySuggestions" class="suggestions" role="listbox"></div><select id="country" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px"></select></div><div class="rate" id="rate">Prices converted instantly</div></div>
 <div class="book-lookup">
  <label for="bookQuery">Find a book by title or ISBN</label>
  <div class="book-search-row">
@@ -84,20 +84,33 @@ function render(){
  document.getElementById("rate").textContent=c==="INR"?"Base currency: INR":"Prices shown in "+c;
  status.textContent="Indicative wholesale prices. Final quote is confirmed before payment.";
 }
+let isCountryEditing=false;
 function closeSuggestions(){suggestionBox.classList.remove("open");searchInput.setAttribute("aria-expanded","false");activeIndex=-1;}
+function restoreCountryField(){
+ isCountryEditing=false;
+ searchInput.value=currentCountry?currentCountry.name+" ("+currentCountry.currency+")":"";
+ closeSuggestions();
+}
 function chooseCountry(item){
  currentCountry=item;
  select.value=item.currency;
+ isCountryEditing=false;
  searchInput.value=item.name+" ("+item.currency+")";
  closeSuggestions();render();
+ searchInput.blur();
 }
 function showSuggestions(query){
  const q=query.trim().toLowerCase();suggestionBox.innerHTML="";activeIndex=-1;
- if(!q){closeSuggestions();return;}
- const matches=countryEntries.filter(x=>x.name.toLowerCase().includes(q)||x.currency.toLowerCase()===q||x.currency.toLowerCase().startsWith(q)).slice(0,12);
+ const matches=countryEntries.filter(x=>!q||x.name.toLowerCase().includes(q)||x.currency.toLowerCase()===q||x.currency.toLowerCase().startsWith(q));
  if(!matches.length){const empty=document.createElement("div");empty.className="suggestion";empty.textContent="No matching country or currency";suggestionBox.appendChild(empty);}
- matches.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.className="suggestion";b.setAttribute("role","option");b.innerHTML="";b.textContent=item.name+" ("+item.currency+")";b.addEventListener("mousedown",ev=>ev.preventDefault());b.addEventListener("click",()=>chooseCountry(item));suggestionBox.appendChild(b);});
+ matches.forEach((item,i)=>{const b=document.createElement("button");b.type="button";b.className="suggestion";b.setAttribute("role","option");b.textContent=item.name+" ("+item.currency+")";b.addEventListener("mousedown",ev=>ev.preventDefault());b.addEventListener("touchstart",ev=>ev.preventDefault(),{passive:false});b.addEventListener("click",()=>chooseCountry(item));suggestionBox.appendChild(b);});
  suggestionBox.classList.add("open");searchInput.setAttribute("aria-expanded","true");
+}
+function beginCountryEdit(){
+ if(isCountryEditing)return;
+ isCountryEditing=true;
+ searchInput.value="";
+ showSuggestions("");
 }
 function fillCountries(items){
  const priorCode=currentCountry?.code;
@@ -121,15 +134,17 @@ async function loadFullCountryDirectory(){
   else document.getElementById("status").textContent="Country directory returned "+all.length+" entries; please refresh later.";
  }catch(err){document.getElementById("status").textContent="Full country list could not load. Check your internet connection and refresh."; }
 }
-searchInput.addEventListener("input",()=>showSuggestions(searchInput.value));
+searchInput.addEventListener("focus",beginCountryEdit);
+searchInput.addEventListener("input",()=>{isCountryEditing=true;showSuggestions(searchInput.value);});
+searchInput.addEventListener("blur",()=>{if(isCountryEditing)restoreCountryField();});
 searchInput.addEventListener("keydown",ev=>{
  const options=[...suggestionBox.querySelectorAll("button.suggestion")];
- if(ev.key==="ArrowDown"&&options.length){ev.preventDefault();activeIndex=Math.min(activeIndex+1,options.length-1);options.forEach((x,i)=>x.classList.toggle("active",i===activeIndex));}
- else if(ev.key==="ArrowUp"&&options.length){ev.preventDefault();activeIndex=Math.max(activeIndex-1,0);options.forEach((x,i)=>x.classList.toggle("active",i===activeIndex));}
+ if(ev.key==="ArrowDown"&&options.length){ev.preventDefault();activeIndex=Math.min(activeIndex+1,options.length-1);options.forEach((x,i)=>x.classList.toggle("active",i===activeIndex));options[activeIndex]?.scrollIntoView({block:"nearest"});}
+ else if(ev.key==="ArrowUp"&&options.length){ev.preventDefault();activeIndex=Math.max(activeIndex-1,0);options.forEach((x,i)=>x.classList.toggle("active",i===activeIndex));options[activeIndex]?.scrollIntoView({block:"nearest"});}
  else if(ev.key==="Enter"&&activeIndex>=0&&options[activeIndex]){ev.preventDefault();options[activeIndex].click();}
- else if(ev.key==="Escape")closeSuggestions();
+ else if(ev.key==="Escape"){ev.preventDefault();restoreCountryField();searchInput.blur();}
 });
-document.addEventListener("click",ev=>{if(!ev.target.closest(".search-wrap"))closeSuggestions();});
+document.addEventListener("click",ev=>{if(!ev.target.closest(".search-wrap")&&isCountryEditing)restoreCountryField();});
 
 const bookQuery=document.getElementById("bookQuery"),bookSearchBtn=document.getElementById("bookSearchBtn");
 const bookStatus=document.getElementById("bookStatus"),bookResults=document.getElementById("bookResults"),bookQuote=document.getElementById("bookQuote");
