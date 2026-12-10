@@ -24,7 +24,7 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 .note{font-size:13px;color:var(--muted);margin:17px 2px 0}.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
 .footer{border-top:1px solid var(--line);padding-top:20px;margin-top:32px;color:#888;font-size:12px}
 .book-lookup{margin:22px 0 4px;padding:20px;background:#111;border:1px solid #383838;border-radius:14px}.book-search-row{display:grid;grid-template-columns:1fr auto;gap:10px}.book-search-row button{background:var(--gold);color:#111;border:0;border-radius:10px;padding:0 20px;font-weight:750;font-size:15px;cursor:pointer}.book-search-row button:disabled{opacity:.6;cursor:wait}.book-help{font-size:12px;color:var(--muted);margin:9px 0}.book-results{display:grid;gap:8px;margin-top:12px}.book-result{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#202020;color:#fff;border:1px solid #3b3b3b;border-radius:10px;padding:12px;cursor:pointer}.book-result:hover{border-color:var(--gold)}.book-result img{width:42px;height:58px;object-fit:cover;border-radius:4px}.book-result strong{display:block}.book-result small{color:#aaa}.book-quote{display:none;margin-top:14px;padding:16px;border:1px solid #66571c;border-radius:12px;background:#211d0e}.book-quote.show{display:block}.book-quote h3{margin:0 0 6px;font-size:18px}.book-quote .quote-price{font-size:24px;color:var(--gold);font-weight:800;margin-top:8px}.book-quote .quote-meta{font-size:12px;color:#bbb;margin-top:6px}
-.pill{display:inline-block;color:var(--gold);border:1px solid #66571c;border-radius:999px;padding:4px 9px;font-size:11px;margin-top:12px}
+.pill{display:inline-block;color:var(--gold);border:1px solid #66571c;border-radius:999px;padding:4px 9px;font-size:11px;margin-top:12px}.quote-category{display:inline-block;margin-top:10px;padding:6px 11px;border-radius:8px;background:#123b25;border:1px solid #24864d;color:#72e6a0;font-size:13px;font-weight:800}.book-quote .quote-price{color:#72e6a0}
 @media(max-width:680px){.wrap{padding:30px 16px}.panel{padding:18px}.cards{grid-template-columns:1fr}.card{min-height:145px}.country-row{grid-template-columns:1fr}.rate{text-align:left;padding:0}.book-search-row{grid-template-columns:1fr}.book-search-row button{padding:14px}}
 </style>
 </head>
@@ -148,7 +148,7 @@ function getBookPrice(category){
  let base;
  if(isPremium&&rates.USD){
   const multiplier=r/rates.USD;
-  if(category==="fiction")base=[3,5];
+  if(category==="fiction")base=[1.5,5];
   else if(category==="nonfiction")base=[3,8];
   else base=[10,22];
   return base.map(v=>v*multiplier);
@@ -164,7 +164,7 @@ function showBookQuote(book,category,autoClassified){
  bookQuote.innerHTML="";
  const title=document.createElement("h3");title.textContent=book.title||"Selected book";
  const author=document.createElement("div");author.className="quote-meta";author.textContent=[book.authors?.join(", "),book.industryIdentifiers?.find(x=>x.type==="ISBN_13")?.identifier].filter(Boolean).join(" · ");
- const type=document.createElement("div");type.className="quote-meta";type.textContent="Category: "+({fiction:"Fiction",nonfiction:"Non-fiction",textbook:"Textbook"}[category])+(autoClassified?" · Automatically identified":" · Please verify category");
+ const type=document.createElement("div");type.className="quote-category";type.textContent=({fiction:"FICTION",nonfiction:"NON-FICTION",textbook:"TEXTBOOK"}[category])+(autoClassified?" · IDENTIFIED":" · SELECTED");
  const priceEl=document.createElement("div");priceEl.className="quote-price";priceEl.textContent=fmt(price[0],currency)+" – "+fmt(price[1],currency);
  const foot=document.createElement("div");foot.className="quote-meta";foot.textContent="Estimated wholesale price for "+(currentCountry?.name||"selected country")+". Final availability and quote must be confirmed by Kitab Guru.";
  bookQuote.append(title,author,type,priceEl,foot);bookQuote.classList.add("show");
@@ -203,7 +203,22 @@ async function searchBook(){
  finally{bookSearchBtn.disabled=false;}
 }
 bookSearchBtn.addEventListener("click",searchBook);
-bookQuery.addEventListener("keydown",e=>{if(e.key==="Enter")searchBook();});
+let bookLookupTimer=null;
+bookQuery.addEventListener("input",()=>{
+ clearTimeout(bookLookupTimer);
+ const q=bookQuery.value.trim();
+ if(q.length<2){bookResults.innerHTML="";bookQuote.classList.remove("show");bookStatus.textContent="";return;}
+ bookStatus.textContent="Finding matching books…";
+ bookLookupTimer=setTimeout(async()=>{
+  try{
+   const isbn=/^(?:97[89])?[0-9Xx-]{10,17}$/.test(q.replace(/\\s/g,""));
+   const url="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(isbn?"isbn:"+q.replace(/-/g,""):"intitle:"+q)+"&maxResults=8";
+   const response=await fetch(url);if(!response.ok)throw Error("Book search unavailable");
+   const data=await response.json();showBookResults(data.items||[]);
+  }catch(e){bookStatus.textContent="Live suggestions are unavailable. You can still use Search book to try again.";}
+ },350);
+});
+bookQuery.addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(bookLookupTimer);searchBook();}});
 document.getElementById("year").textContent=new Date().getFullYear();
 loadFullCountryDirectory();
 </script>
