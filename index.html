@@ -73,7 +73,7 @@ function render(){
  if(nonfictionNote)nonfictionNote.textContent=c==="IN"?"Most titles: ₹99 – ₹199; some titles may cost up to ₹250":"Indicative local-currency range; final price depends on the selected title.";
  if(isPremium&&rates.USD){
   const usdPerLocal=r/rates.USD;
-  document.getElementById("fiction").textContent=fmt(3*usdPerLocal,c)+" – "+fmt(5*usdPerLocal,c);
+  document.getElementById("fiction").textContent=fmt(1.5*usdPerLocal,c)+" – "+fmt(5*usdPerLocal,c);
   document.getElementById("nonfiction").textContent=fmt(3*usdPerLocal,c)+" – "+fmt(8*usdPerLocal,c);
   document.getElementById("textbook").textContent=fmt(10*usdPerLocal,c)+" – "+fmt(22*usdPerLocal,c);
  }else{
