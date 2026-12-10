@@ -23,7 +23,7 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 .sub{font-size:12px;color:var(--muted);margin-top:4px}
 .note{font-size:13px;color:var(--muted);margin:17px 2px 0}.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}
 .footer{border-top:1px solid var(--line);padding-top:20px;margin-top:32px;color:#888;font-size:12px}
-.book-lookup{margin:22px 0 4px;padding:20px;background:#111;border:1px solid #383838;border-radius:14px}.book-search-row{display:grid;grid-template-columns:1fr auto;gap:10px}.book-search-row button{background:var(--gold);color:#111;border:0;border-radius:10px;padding:0 20px;font-weight:750;font-size:15px;cursor:pointer}.book-search-row button:disabled{opacity:.6;cursor:wait}.book-help{font-size:12px;color:var(--muted);margin:9px 0}.book-results{display:grid;gap:8px;margin-top:12px}.book-result{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#202020;color:#fff;border:1px solid #3b3b3b;border-radius:10px;padding:12px;cursor:pointer}.book-result:hover{border-color:var(--gold)}.book-result img{width:42px;height:58px;object-fit:cover;border-radius:4px}.book-result strong{display:block}.book-result small{color:#aaa}.book-quote{display:none;margin-top:14px;padding:16px;border:1px solid #66571c;border-radius:12px;background:#211d0e}.book-quote.show{display:block}.book-quote h3{margin:0 0 6px;font-size:18px}.book-quote .quote-price{font-size:24px;color:var(--gold);font-weight:800;margin-top:8px}.book-quote .quote-meta{font-size:12px;color:#bbb;margin-top:6px}
+.book-lookup{margin:22px 0 4px;padding:20px;background:#111;border:1px solid #383838;border-radius:14px}.book-search-row{display:grid;grid-template-columns:1fr auto;gap:10px}.book-search-row button{background:var(--gold);color:#111;border:0;border-radius:10px;padding:0 20px;font-weight:750;font-size:15px;cursor:pointer}.book-search-row button:disabled{opacity:.6;cursor:wait}.book-help{font-size:12px;color:var(--muted);margin:9px 0}.book-results{display:grid;gap:8px;margin-top:12px}.book-result{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:#202020;color:#fff;border:1px solid #3b3b3b;border-radius:10px;padding:12px;cursor:pointer}.book-result:hover{border-color:var(--gold)}.book-result img{width:42px;height:58px;object-fit:cover;border-radius:4px}.book-result strong{display:block}.book-result small{color:#aaa}.book-quote{display:none;margin-top:14px;padding:16px;border:1px solid #66571c;border-radius:12px;background:#211d0e}.book-quote.show{display:block}.book-quote h3{margin:0 0 6px;font-size:18px}.book-quote .quote-price{font-size:24px;color:var(--gold);font-weight:800;margin-top:8px}.book-quote .quote-meta{font-size:12px;color:#bbb;margin-top:6px}.category-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:12px}.category-actions span{font-size:12px;color:#bbb;width:100%}.category-choice{background:#202020;border:1px solid #555;color:#eee;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer}.category-choice:hover,.category-choice.active{background:#123b25;border-color:#24864d;color:#72e6a0}
 .pill{display:inline-block;color:var(--gold);border:1px solid #66571c;border-radius:999px;padding:4px 9px;font-size:11px;margin-top:12px}.quote-category{display:inline-block;margin-top:10px;padding:6px 11px;border-radius:8px;background:#123b25;border:1px solid #24864d;color:#72e6a0;font-size:13px;font-weight:800}.book-quote .quote-price{color:#72e6a0}
 @media(max-width:680px){.wrap{padding:30px 16px}.panel{padding:18px}.cards{grid-template-columns:1fr}.card{min-height:145px}.country-row{grid-template-columns:1fr}.rate{text-align:left;padding:0}.book-search-row{grid-template-columns:1fr}.book-search-row button{padding:14px}}
 </style>
@@ -41,7 +41,7 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
   <input id="bookQuery" type="search" placeholder="Enter book title or ISBN" autocomplete="off">
   <button id="bookSearchBtn" type="button">Search book</button>
  </div>
- <p class="book-help">We'll look up the book, identify its likely category and estimate its wholesale price using your selected country above.</p>
+ <p class="book-help">Search the public Open Library catalogue by title or ISBN. Select the matching book to see its likely category and estimated price for your selected country.</p>
  <div id="bookStatus" class="status" role="status" aria-live="polite"></div>
  <div id="bookResults" class="book-results"></div>
  <div id="bookQuote" class="book-quote" aria-live="polite"></div>
@@ -97,6 +97,7 @@ function chooseCountry(item){
  isCountryEditing=false;
  searchInput.value=item.name+" ("+item.currency+")";
  closeSuggestions();render();
+ if(window.refreshKGBookPrice)window.refreshKGBookPrice();
  searchInput.blur();
 }
 function showSuggestions(query){
@@ -148,15 +149,23 @@ document.addEventListener("click",ev=>{if(!ev.target.closest(".search-wrap")&&is
 
 const bookQuery=document.getElementById("bookQuery"),bookSearchBtn=document.getElementById("bookSearchBtn");
 const bookStatus=document.getElementById("bookStatus"),bookResults=document.getElementById("bookResults"),bookQuote=document.getElementById("bookQuote");
+let selectedBookForQuote=null,selectedBookCategory=null,bookLookupTimer=null,bookLookupVersion=0,bookLookupController=null;
+
 function classifyBook(volume){
- const cats=(volume.categories||[]).join(" ").toLowerCase();
- const text=[volume.title,volume.subtitle,volume.description,cats].filter(Boolean).join(" ").toLowerCase();
- const fictionTerms=["fiction","novel","short stories","poetry","drama","romance","thriller","mystery","fantasy","science fiction","literary"];
- const textbookTerms=["textbook","text book","study guide","workbook","curriculum","course book","exam preparation","exam prep","school","college","university","engineering","mathematics","physics","chemistry","biology","accounting","economics","computer science","medicine","nursing","law"];
- const nonFictionTerms=["biography","autobiography","history","business","self-help","psychology","philosophy","religion","travel","health","politics","science","cookbook","memoir"];
- if(textbookTerms.some(t=>text.includes(t))||/education|textbook|study aids|school books/.test(cats))return "textbook";
- if(fictionTerms.some(t=>text.includes(t))||/fiction|literature/.test(cats))return "fiction";
- if(nonFictionTerms.some(t=>text.includes(t))||cats)return "nonfiction";
+ const subjects=(volume.categories||[]).map(x=>String(x).toLowerCase());
+ const titleText=[volume.title,volume.subtitle].filter(Boolean).join(" ").toLowerCase();
+ const allText=titleText+" "+subjects.join(" ");
+ const has=(terms,text)=>terms.some(term=>text.includes(term));
+ const textbookSubjects=["textbooks","text books","study guides","study aids","exam preparation","exam prep","workbooks","school books","college textbooks","course books"];
+ const textbookTitleTerms=["textbook","text book","study guide","workbook","exam preparation","exam prep","course book","student edition","teacher edition"];
+ const academicTerms=["mathematics","mathematical","physics","chemistry","biology","anatomy","accounting","engineering","computer science","nursing","medicine","law"];
+ const fictionTerms=["fiction","novel","short stories","romance","thriller","mystery","fantasy","science fiction","literary fiction","horror","adventure fiction","historical fiction","juvenile fiction","plays"];
+ const nonFictionTerms=["biography","autobiography","memoir","history","business","self-help","psychology","philosophy","religion","travel","health","politics","science","cookbook","cooking","nature","technology","reference","economics"];
+ if(has(textbookTitleTerms,titleText)||has(textbookSubjects,subjects.join(" "))||/textbooks|study aids|study guides|workbooks/.test(subjects.join(" ")))return "textbook";
+ if(has(fictionTerms,allText))return "fiction";
+ if(has(nonFictionTerms,allText))return "nonfiction";
+ if(has(academicTerms,titleText)&&/(for students|student|textbook|study|exam|course|fundamentals|principles|introduction to)/.test(titleText))return "textbook";
+ if(subjects.length)return "unknown";
  return "unknown";
 }
 function getBookPrice(category){
@@ -176,66 +185,120 @@ function getBookPrice(category){
  return base.map(v=>v*r);
 }
 function showBookQuote(book,category,autoClassified){
- const price=getBookPrice(category),currency=select.value;
- if(!price){bookQuote.classList.remove("show");bookStatus.textContent="A price estimate is not available for this currency.";return;}
+ selectedBookForQuote=book;selectedBookCategory=category;
  bookQuote.innerHTML="";
  const title=document.createElement("h3");title.textContent=book.title||"Selected book";
- const author=document.createElement("div");author.className="quote-meta";author.textContent=[book.authors?.join(", "),book.industryIdentifiers?.find(x=>x.type==="ISBN_13")?.identifier].filter(Boolean).join(" · ");
- const type=document.createElement("div");type.className="quote-category";type.textContent=({fiction:"FICTION",nonfiction:"NON-FICTION",textbook:"TEXTBOOK"}[category])+(autoClassified?" · IDENTIFIED":" · SELECTED");
- const priceEl=document.createElement("div");priceEl.className="quote-price";priceEl.textContent=fmt(price[0],currency)+" – "+fmt(price[1],currency);
- const foot=document.createElement("div");foot.className="quote-meta";foot.textContent="Estimated wholesale price for "+(currentCountry?.name||"selected country")+". Final availability and quote must be confirmed by Kitab Guru.";
- bookQuote.append(title,author,type,priceEl,foot);bookQuote.classList.add("show");
+ const author=document.createElement("div");author.className="quote-meta";
+ const isbn=book.industryIdentifiers?.find(x=>x.type==="ISBN_13")?.identifier||book.industryIdentifiers?.[0]?.identifier;
+ author.textContent=[book.authors?.join(", "),book.publishedDate,isbn].filter(Boolean).join(" · ")||"Book details from Open Library";
+ const type=document.createElement("div");type.className="quote-category";
+ if(category){
+  type.textContent=({fiction:"FICTION",nonfiction:"NON-FICTION",textbook:"TEXTBOOK"}[category])+(autoClassified?" · LIKELY CATEGORY":" · SELECTED CATEGORY");
+ }else{
+  type.textContent="CATEGORY NEEDS CONFIRMATION";
+ }
+ bookQuote.append(title,author,type);
+ if(category){
+  const price=getBookPrice(category),currency=select.value;
+  if(price){
+   const priceEl=document.createElement("div");priceEl.className="quote-price";priceEl.textContent=fmt(price[0],currency)+" – "+fmt(price[1],currency);
+   bookQuote.appendChild(priceEl);
+  }else{
+   const unavailable=document.createElement("div");unavailable.className="quote-meta";unavailable.textContent="A price estimate is not available for this currency.";bookQuote.appendChild(unavailable);
+  }
+ }
+ const foot=document.createElement("div");foot.className="quote-meta";foot.textContent="Indicative category-based wholesale estimate for "+(currentCountry?.name||"the selected country")+". This catalogue does not confirm Kitab Guru stock or final availability.";
+ bookQuote.appendChild(foot);
+ const actions=document.createElement("div");actions.className="category-actions";
+ const prompt=document.createElement("span");prompt.textContent=category?"Wrong category? Change it here:":"Choose the book category to calculate its estimate:";
+ actions.appendChild(prompt);
+ [["fiction","Fiction"],["nonfiction","Non-fiction"],["textbook","Textbook"]].forEach(([key,label])=>{
+  const choice=document.createElement("button");choice.type="button";choice.className="category-choice"+(key===category?" active":"");choice.textContent=label;
+  choice.addEventListener("click",()=>showBookQuote(book,key,false));actions.appendChild(choice);
+ });
+ bookQuote.appendChild(actions);bookQuote.classList.add("show");
+ bookStatus.textContent="Book selected. The category and price below are estimates, not an inventory confirmation.";
+}
+window.refreshKGBookPrice=()=>{
+ if(selectedBookForQuote&&selectedBookCategory)showBookQuote(selectedBookForQuote,selectedBookCategory,false);
+};
+function normalizeOpenLibraryDoc(doc){
+ const identifiers=(doc.isbn||[]).slice(0,6).map(value=>({type:String(value).length===13?"ISBN_13":"ISBN_10",identifier:String(value)}));
+ return {volumeInfo:{
+  title:doc.title||"Untitled",
+  authors:doc.author_name||[],
+  publishedDate:doc.first_publish_year?String(doc.first_publish_year):"",
+  categories:doc.subject||[],
+  industryIdentifiers:identifiers,
+  imageLinks:doc.cover_i?{thumbnail:"https://covers.openlibrary.org/b/id/"+doc.cover_i+"-M.jpg"}:undefined
+ },catalogueKey:doc.key||"",source:"Open Library"};
 }
 function showBookResults(items){
- bookResults.innerHTML="";bookQuote.classList.remove("show");
- if(!items.length){bookStatus.textContent="No matching books found. Try another title or ISBN.";return;}
- bookStatus.textContent="Select the correct edition below to view its estimated wholesale price.";
+ bookResults.innerHTML="";bookQuote.classList.remove("show");selectedBookForQuote=null;selectedBookCategory=null;
+ if(!items.length){bookStatus.textContent="No matching books found in Open Library. Try a shorter title, another spelling, or the ISBN.";return;}
+ bookStatus.textContent="Found "+items.length+" catalogue match(es). Select the correct book or edition:";
  items.forEach(item=>{
   const v=item.volumeInfo||{},b=document.createElement("button");b.type="button";b.className="book-result";
-  if(v.imageLinks?.thumbnail){const img=document.createElement("img");img.src=v.imageLinks.thumbnail.replace("http:","https:");img.alt="";b.appendChild(img);}
+  if(v.imageLinks?.thumbnail){const img=document.createElement("img");img.src=v.imageLinks.thumbnail;img.alt="";img.loading="lazy";b.appendChild(img);}
   const info=document.createElement("span"),title=document.createElement("strong"),meta=document.createElement("small");
-  title.textContent=v.title||"Untitled";meta.textContent=[v.authors?.join(", "),v.publishedDate].filter(Boolean).join(" · ");info.append(title,meta);b.appendChild(info);
+  title.textContent=v.title||"Untitled";
+  meta.textContent=[v.authors?.join(", "),v.publishedDate].filter(Boolean).join(" · ")||"Author or publication details not listed";
+  info.append(title,meta);
+  if(v.categories?.length){const subjects=document.createElement("small");subjects.textContent="Subjects: "+v.categories.slice(0,3).join(", ");info.appendChild(subjects);}
+  b.appendChild(info);
   b.addEventListener("click",()=>{
    const category=classifyBook(v);
-   if(category==="unknown"){
-    bookStatus.textContent="We couldn't confidently identify this book's category. Choose the category to calculate its estimate.";
-    const controls=document.createElement("div");controls.className="book-results";
-    [["fiction","Fiction"],["nonfiction","Non-fiction"],["textbook","Textbook"]].forEach(([key,label])=>{const choice=document.createElement("button");choice.type="button";choice.className="book-result";choice.textContent=label;choice.addEventListener("click",()=>showBookQuote(v,key,false));controls.appendChild(choice);});
-    bookResults.appendChild(controls);return;
-   }
-   showBookQuote(v,category,true);
+   showBookQuote(v,category,category!=="unknown");
   });
   bookResults.appendChild(b);
  });
 }
-async function searchBook(){
- const q=bookQuery.value.trim();if(!q){bookStatus.textContent="Enter a book title or ISBN first.";return;}
- bookSearchBtn.disabled=true;bookStatus.textContent="Searching book catalogue…";bookResults.innerHTML="";bookQuote.classList.remove("show");
- try{
-  const isbn=/^(?:97[89])?[0-9Xx-]{10,17}$/.test(q.replace(/\s/g,""));
-  const url="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(isbn?"isbn:"+q.replace(/-/g,""):"intitle:"+q)+"&maxResults=8";
-  const response=await fetch(url);if(!response.ok)throw Error("Book search unavailable");
-  const data=await response.json();showBookResults(data.items||[]);
- }catch(e){bookStatus.textContent="Book search is temporarily unavailable. Please try again, or contact Kitab Guru with the title/ISBN.";}
- finally{bookSearchBtn.disabled=false;}
+function isBookIsbn(query){
+ const compact=query.replace(/[\s-]/g,"");
+ return /^(?:\d{9}[\dXx]|\d{13})$/.test(compact);
 }
-bookSearchBtn.addEventListener("click",searchBook);
-let bookLookupTimer=null;
+async function searchBook(){
+ const q=bookQuery.value.trim();
+ if(!q){bookStatus.textContent="Enter a book title or ISBN first.";return;}
+ const version=++bookLookupVersion;
+ if(bookLookupController)bookLookupController.abort();
+ bookLookupController=new AbortController();
+ const controller=bookLookupController;
+ bookSearchBtn.disabled=true;bookStatus.textContent="Searching Open Library…";bookResults.innerHTML="";bookQuote.classList.remove("show");
+ const clean=q.replace(/[\s-]/g,"");
+ const isbn=isBookIsbn(q);
+ const params=new URLSearchParams();
+ if(isbn)params.set("q","isbn:"+clean);else params.set("title",q);
+ params.set("fields","key,title,author_name,first_publish_year,subject,isbn,cover_i");
+ params.set("limit","10");
+ const url="https://openlibrary.org/search.json?"+params.toString();
+ try{
+  const response=await fetch(url,{signal:controller.signal,headers:{Accept:"application/json"}});
+  if(!response.ok)throw new Error("Open Library returned HTTP "+response.status);
+  const data=await response.json();
+  if(version!==bookLookupVersion)return;
+  const items=(data.docs||[]).map(normalizeOpenLibraryDoc);
+  showBookResults(items);
+ }catch(error){
+  if(version!==bookLookupVersion)return;
+  bookStatus.textContent=error.name==="AbortError"?"":"Book search could not connect to Open Library. Please check your connection and try again.";
+ }finally{
+  if(version===bookLookupVersion)bookSearchBtn.disabled=false;
+ }
+}
+bookSearchBtn.addEventListener("click",()=>{clearTimeout(bookLookupTimer);searchBook();});
 bookQuery.addEventListener("input",()=>{
  clearTimeout(bookLookupTimer);
  const q=bookQuery.value.trim();
- if(q.length<2){bookResults.innerHTML="";bookQuote.classList.remove("show");bookStatus.textContent="";return;}
- bookStatus.textContent="Finding matching books…";
- bookLookupTimer=setTimeout(async()=>{
-  try{
-   const isbn=/^(?:97[89])?[0-9Xx-]{10,17}$/.test(q.replace(/\s/g,""));
-   const url="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(isbn?"isbn:"+q.replace(/-/g,""):"intitle:"+q)+"&maxResults=8";
-   const response=await fetch(url);if(!response.ok)throw Error("Book search unavailable");
-   const data=await response.json();showBookResults(data.items||[]);
-  }catch(e){bookStatus.textContent="Live suggestions are unavailable. You can still use Search book to try again.";}
- },350);
+ bookLookupVersion++;
+ if(bookLookupController){bookLookupController.abort();bookLookupController=null;}
+ if(q.length<2){
+  bookResults.innerHTML="";bookQuote.classList.remove("show");selectedBookForQuote=null;selectedBookCategory=null;bookStatus.textContent="";bookSearchBtn.disabled=false;return;
+ }
+ bookResults.innerHTML="";bookQuote.classList.remove("show");bookStatus.textContent="Searching the catalogue as you type…";
+ bookLookupTimer=setTimeout(()=>searchBook(),450);
 });
-bookQuery.addEventListener("keydown",e=>{if(e.key==="Enter"){clearTimeout(bookLookupTimer);searchBook();}});
+bookQuery.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(bookLookupTimer);searchBook();}});
 document.getElementById("year").textContent=new Date().getFullYear();
 loadFullCountryDirectory();
 </script>
