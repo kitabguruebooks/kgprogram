@@ -149,7 +149,7 @@ document.addEventListener("click",ev=>{if(!ev.target.closest(".search-wrap")&&is
 
 const bookQuery=document.getElementById("bookQuery"),bookSearchBtn=document.getElementById("bookSearchBtn");
 const bookStatus=document.getElementById("bookStatus"),bookResults=document.getElementById("bookResults"),bookQuote=document.getElementById("bookQuote");
-let selectedBookForQuote=null,selectedBookCategory=null,bookLookupTimer=null,bookLookupVersion=0,bookLookupController=null;
+let selectedBookForQuote=null,selectedBookCategory=null,bookLookupTimer=null,bookLookupVersion=0,bookLookupController=null,bookLookupCache=new Map();
 
 function classifyBook(volume){
  const subjects=(volume.categories||[]).map(x=>String(x).toLowerCase());
@@ -222,6 +222,17 @@ function showBookQuote(book,category,autoClassified){
 window.refreshKGBookPrice=()=>{
  if(selectedBookForQuote&&selectedBookCategory)showBookQuote(selectedBookForQuote,selectedBookCategory,false);
 };
+function normalizeOpenLibraryEdition(doc){
+ const identifiers=[...(doc.isbn_13||[]),...(doc.isbn_10||[])].slice(0,6).map(value=>({type:String(value).length===13?"ISBN_13":"ISBN_10",identifier:String(value)}));
+ return {volumeInfo:{
+  title:doc.title||"Untitled",
+  authors:[],
+  publishedDate:doc.publish_date?.[0]||doc.publish_date||"",
+  categories:doc.subjects||[],
+  industryIdentifiers:identifiers,
+  imageLinks:doc.covers?.[0]?{thumbnail:"https://covers.openlibrary.org/b/id/"+doc.covers[0]+"-M.jpg"}:undefined
+ },catalogueKey:"/isbn",source:"Open Library"};
+}
 function normalizeOpenLibraryDoc(doc){
  const identifiers=(doc.isbn||[]).slice(0,6).map(value=>({type:String(value).length===13?"ISBN_13":"ISBN_10",identifier:String(value)}));
  return {volumeInfo:{
@@ -267,17 +278,32 @@ async function searchBook(){
  bookSearchBtn.disabled=true;bookStatus.textContent="Searching Open Library…";bookResults.innerHTML="";bookQuote.classList.remove("show");
  const clean=q.replace(/[\s-]/g,"");
  const isbn=isBookIsbn(q);
+ const cacheKey=(isbn?"isbn:":"title:")+clean.toLowerCase();
+ if(bookLookupCache.has(cacheKey)){
+  showBookResults(bookLookupCache.get(cacheKey));bookStatus.textContent="Showing saved catalogue matches. Select a book to see its category and estimate.";bookSearchBtn.disabled=false;return;
+ }
+ const fields="key,title,author_name,first_publish_year,subject,isbn,cover_i";
  const params=new URLSearchParams();
  if(isbn)params.set("q","isbn:"+clean);else params.set("title",q);
- params.set("fields","key,title,author_name,first_publish_year,subject,isbn,cover_i");
- params.set("limit","10");
- const url="https://openlibrary.org/search.json?"+params.toString();
+ params.set("fields",fields);params.set("limit","10");
  try{
-  const response=await fetch(url,{signal:controller.signal,headers:{Accept:"application/json"}});
+  let response=await fetch("https://openlibrary.org/search.json?"+params.toString(),{signal:controller.signal,headers:{Accept:"application/json"}});
   if(!response.ok)throw new Error("Open Library returned HTTP "+response.status);
-  const data=await response.json();
+  let data=await response.json(),docs=data.docs||[];
+  if(!docs.length&&!isbn){
+   const broadParams=new URLSearchParams({q:q,fields:fields,limit:"10"});
+   response=await fetch("https://openlibrary.org/search.json?"+broadParams.toString(),{signal:controller.signal,headers:{Accept:"application/json"}});
+   if(!response.ok)throw new Error("Open Library broad search returned HTTP "+response.status);
+   data=await response.json();docs=data.docs||[];
+  }
+  let items=docs.map(normalizeOpenLibraryDoc);
+  if(!items.length&&isbn){
+   const editionResponse=await fetch("https://openlibrary.org/isbn/"+encodeURIComponent(clean)+".json",{signal:controller.signal,headers:{Accept:"application/json"}});
+   if(editionResponse.ok){const edition=await editionResponse.json();items=[normalizeOpenLibraryEdition(edition)];}
+  }
   if(version!==bookLookupVersion)return;
-  const items=(data.docs||[]).map(normalizeOpenLibraryDoc);
+  if(bookLookupCache.size>=60)bookLookupCache.delete(bookLookupCache.keys().next().value);
+  bookLookupCache.set(cacheKey,items);
   showBookResults(items);
  }catch(error){
   if(version!==bookLookupVersion)return;
@@ -296,7 +322,7 @@ bookQuery.addEventListener("input",()=>{
   bookResults.innerHTML="";bookQuote.classList.remove("show");selectedBookForQuote=null;selectedBookCategory=null;bookStatus.textContent="";bookSearchBtn.disabled=false;return;
  }
  bookResults.innerHTML="";bookQuote.classList.remove("show");bookStatus.textContent="Searching the catalogue as you type…";
- bookLookupTimer=setTimeout(()=>searchBook(),450);
+ bookLookupTimer=setTimeout(()=>searchBook(),650);
 });
 bookQuery.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(bookLookupTimer);searchBook();}});
 document.getElementById("year").textContent=new Date().getFullYear();
