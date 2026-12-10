@@ -211,7 +211,7 @@ bookQuery.addEventListener("input",()=>{
  bookStatus.textContent="Finding matching books…";
  bookLookupTimer=setTimeout(async()=>{
   try{
-   const isbn=/^(?:97[89])?[0-9Xx-]{10,17}$/.test(q.replace(/\\s/g,""));
+   const isbn=/^(?:97[89])?[0-9Xx-]{10,17}$/.test(q.replace(/\s/g,""));
    const url="https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(isbn?"isbn:"+q.replace(/-/g,""):"intitle:"+q)+"&maxResults=8";
    const response=await fetch(url);if(!response.ok)throw Error("Book search unavailable");
    const data=await response.json();showBookResults(data.items||[]);
