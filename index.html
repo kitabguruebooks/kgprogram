@@ -32,7 +32,7 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 <main class="wrap">
 <div class="brand">Kitab Guru</div>
 <h1>Wholesale eBook<br>Price Calculator</h1>
-<p class="intro">Select your country to view estimated wholesale prices in your local currency. All base prices are set in Indian rupees (INR).</p>
+<p class="intro">Select your country to view estimated wholesale prices in your local currency.</p>
 <section class="panel" aria-label="Country and wholesale prices">
 <div class="country-row"><div class="search-wrap"><label for="countrySearch">Search country or currency</label><input id="countrySearch" placeholder="Start typing a country or currency…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="countrySuggestions"><div id="countrySuggestions" class="suggestions" role="listbox"></div><select id="country" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px"></select></div><div class="rate" id="rate">Prices converted instantly</div></div>
 <div class="book-lookup">
@@ -48,7 +48,7 @@ select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd93d22}
 </div>
 <div class="cards" aria-live="polite">
 <article class="card"><div class="emoji">📖</div><h2>Fiction</h2><div class="range" id="fiction">₹50 – ₹120</div><div class="sub">Per eBook</div></article>
-<article class="card"><div class="emoji">📚</div><h2>Non-fiction</h2><div class="range" id="nonfiction">₹99 – ₹250</div><div class="sub">Most titles: ₹99 – ₹199; some titles may cost up to ₹250</div></article>
+<article class="card"><div class="emoji">📚</div><h2>Non-fiction</h2><div class="range" id="nonfiction">₹99 – ₹250</div><div class="sub" id="nonfictionNote">Most titles: ₹99 – ₹199; some titles may cost up to ₹250</div></article>
 <article class="card"><div class="emoji">🎓</div><h2>Textbooks</h2><div class="range" id="textbook">₹150 – ₹1,000</div><div class="sub">Final price depends on the specific book</div></article>
 </div>
 <p class="note">Prices shown are indicative wholesale ranges, not retail prices. Textbook pricing varies by title and availability. Please confirm the final quote before placing an order.</p>
@@ -68,7 +68,9 @@ const premiumByName=new Set(["United States","United Kingdom","Canada","Australi
 function render(){
  const c=select.value,r=rates[c],status=document.getElementById("status");
  if(!r){["fiction","nonfiction","textbook"].forEach(id=>document.getElementById(id).textContent="Quote on request");document.getElementById("rate").textContent=c+" rate unavailable";status.textContent="Please contact Kitab Guru for a quote in this currency.";return}
- const isPremium=currentCountry&&(premiumCountries.has(currentCountry.code)||premiumByName.has(currentCountry.name));
+ const isPremium=currentCountry&&(premiumCountries.has(currentCountry.code)||premiumByName.has(currentCountry.name)||["USD","CAD","AUD","NZD"].includes(c));
+ const nonfictionNote=document.getElementById("nonfictionNote");
+ if(nonfictionNote)nonfictionNote.textContent=c==="IN"?"Most titles: ₹99 – ₹199; some titles may cost up to ₹250":"Indicative local-currency range; final price depends on the selected title.";
  if(isPremium&&rates.USD){
   const usdPerLocal=r/rates.USD;
   document.getElementById("fiction").textContent=fmt(3*usdPerLocal,c)+" – "+fmt(5*usdPerLocal,c);
@@ -144,7 +146,7 @@ function classifyBook(volume){
 }
 function getBookPrice(category){
  const c=select.value,r=rates[c];if(!r)return null;
- const isPremium=currentCountry&&(premiumCountries.has(currentCountry.code)||premiumByName.has(currentCountry.name));
+ const isPremium=currentCountry&&(premiumCountries.has(currentCountry.code)||premiumByName.has(currentCountry.name)||["USD","CAD","AUD","NZD"].includes(c));
  let base;
  if(isPremium&&rates.USD){
   const multiplier=r/rates.USD;
