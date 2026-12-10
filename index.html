@@ -436,8 +436,12 @@ bookQuery.addEventListener("input",()=>{
  bookLookupTimer=setTimeout(()=>searchBook(),650);
 });
 bookQuery.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(bookLookupTimer);searchBook();}});
-document.getElementById("languageSelect").addEventListener("change",e=>applyLanguage(e.target.value));
-applyLanguage("en");
+const languageSelect=document.getElementById("languageSelect");
+let savedLanguage="en";
+try{savedLanguage=localStorage.getItem("kgProgramLanguage")||"en";}catch(e){}
+languageSelect.value=I18N[savedLanguage]?savedLanguage:"en";
+languageSelect.addEventListener("change",e=>{const lang=I18N[e.target.value]?e.target.value:"en";try{localStorage.setItem("kgProgramLanguage",lang);}catch(err){}applyLanguage(lang);});
+applyLanguage(languageSelect.value);
 document.getElementById("year").textContent=new Date().getFullYear();
 loadFullCountryDirectory();
 </script>
